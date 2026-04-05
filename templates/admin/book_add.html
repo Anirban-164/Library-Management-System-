@@ -1,0 +1,81 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Add Book{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Add New Book</h1>
+    <div class="topbar-actions">
+        <a href="/admin/books/" class="secondary">← Back to Books</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" style="max-width: 600px;">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Title *</label>
+                <input type="text" name="title" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Subtitle</label>
+                <input type="text" name="subtitle" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label>ISBN-13</label>
+                <input type="text" name="isbn13" class="form-control" maxlength="13">
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label>Genre *</label>
+                    <select name="genre_id" class="form-control" required>
+                        <option value="">Select Genre</option>
+                        {% for g in genres %}
+                        <option value="{{ g.GENRE_ID }}">{{ g.NAME }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Publisher</label>
+                    <select name="publisher_id" class="form-control">
+                        <option value="">Select Publisher</option>
+                        {% for p in publishers %}
+                        <option value="{{ p.PUBLISHER_ID }}">{{ p.NAME }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label>Publish Year</label>
+                    <input type="number" name="publish_year" class="form-control" min="1000" max="2100">
+                </div>
+                
+                <div class="form-group">
+                    <label>Pages</label>
+                    <input type="number" name="pages" class="form-control" min="1">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" class="form-control" rows="4"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Cover Page URL</label>
+                <input type="url" name="cover_page" class="form-control" placeholder="https://covers.openlibrary.org/b/isbn/...">
+                <small style="color: #888;">Paste an image URL for the book cover</small>
+            </div>
+            
+            <button type="submit" class="btn btn-success">Add Book</button>
+            <a href="/admin/books/" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

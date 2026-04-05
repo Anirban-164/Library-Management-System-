@@ -1,0 +1,141 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Reports</h1>
+</div>
+
+<div class="filter-tabs">
+    <a href="?type=overview" class="{% if report_type == 'overview' %}active{% endif %}">Overview</a>
+    <a href="?type=popular_books" class="{% if report_type == 'popular_books' %}active{% endif %}">Popular Books</a>
+    <a href="?type=active_members" class="{% if report_type == 'active_members' %}active{% endif %}">Active Members</a>
+    <a href="?type=overdue" class="{% if report_type == 'overdue' %}active{% endif %}">Overdue Books</a>
+    <a href="?type=fines" class="{% if report_type == 'fines' %}active{% endif %}">Fine Report</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        {% if report_type == 'overview' %}
+        <h3>System Overview</h3>
+        <div class="stats-grid" style="margin-top: 20px;">
+            <div class="stat-card primary">
+                <h4>Total Books</h4>
+                <div class="value">{{ data.total_books }}</div>
+            </div>
+            <div class="stat-card success">
+                <h4>Total Copies</h4>
+                <div class="value">{{ data.total_copies }}</div>
+            </div>
+            <div class="stat-card warning">
+                <h4>Total Members</h4>
+                <div class="value">{{ data.total_members }}</div>
+            </div>
+            <div class="stat-card danger">
+                <h4>Total Borrowings</h4>
+                <div class="value">{{ data.total_borrowings }}</div>
+            </div>
+        </div>
+        
+        {% elif report_type == 'popular_books' %}
+        <h3>Most Popular Books (by borrow count)</h3>
+        <table style="margin-top: 20px;">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Book Title</th>
+                    <th>Times Borrowed</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in data.books %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ b.TITLE }}</td>
+                    <td><span class="badge badge-success">{{ b.BORROW_COUNT }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3">No data available</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% elif report_type == 'active_members' %}
+        <h3>Most Active Members (last 3 months)</h3>
+        <table style="margin-top: 20px;">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Member</th>
+                    <th>Card #</th>
+                    <th>Books Borrowed</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in data.members %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ m.FULL_NAME }}</td>
+                    <td>{{ m.CARD_NUMBER }}</td>
+                    <td><span class="badge badge-success">{{ m.BORROW_COUNT }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">No data available</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% elif report_type == 'overdue' %}
+        <h3>Currently Overdue Books</h3>
+        <table style="margin-top: 20px;">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Card #</th>
+                    <th>Book</th>
+                    <th>Due Date</th>
+                    <th>Days Overdue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o in data.overdue %}
+                <tr>
+                    <td>{{ o.FULL_NAME }}</td>
+                    <td>{{ o.CARD_NUMBER }}</td>
+                    <td>{{ o.TITLE }}</td>
+                    <td>{{ o.DUE_DATE|date:"d M Y" }}</td>
+                    <td><span class="badge badge-danger">{{ o.DAYS_OVERDUE }} days</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5">No overdue books 🎉</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% elif report_type == 'fines' %}
+        <h3>Monthly Fine Report</h3>
+        <table style="margin-top: 20px;">
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Fine Count</th>
+                    <th>Total Amount</th>
+                    <th>Collected</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in data.fines %}
+                <tr>
+                    <td>{{ f.MONTH }}</td>
+                    <td>{{ f.FINE_COUNT }}</td>
+                    <td>৳{{ f.TOTAL_AMOUNT }}</td>
+                    <td><span class="badge badge-success">৳{{ f.COLLECTED }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">No fine data available</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

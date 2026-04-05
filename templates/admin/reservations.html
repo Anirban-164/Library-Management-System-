@@ -1,0 +1,93 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Reservations{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Reservations</h1>
+</div>
+
+{% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+<div class="filter-tabs">
+    <a href="?filter=active" class="{% if filter == 'active' %}active{% endif %}">Active</a>
+    <a href="?filter=fulfilled" class="{% if filter == 'fulfilled' %}active{% endif %}">Fulfilled</a>
+    <a href="?filter=cancelled" class="{% if filter == 'cancelled' %}active{% endif %}">Cancelled/Expired</a>
+    <a href="?filter=all" class="{% if filter == 'all' %}active{% endif %}">All</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th><th></th><th>Book</th><th>Member</th><th>Card #</th>
+                    <th>Branch</th><th>Reserved</th><th>Available</th><th>Status</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in reservations %}
+                <tr>
+                    <td>{{ r.RESERVATION_ID }}</td>
+                    <td>
+                        {% if r.COVER_PAGE %}
+                        <img src="{{ r.COVER_PAGE }}" alt="" style="width:34px; height:48px; object-fit:cover; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,.12);">
+                        {% else %}
+                        <span style="display:inline-block; width:34px; height:48px; background:linear-gradient(135deg,#667eea,#764ba2); border-radius:3px; text-align:center; line-height:48px; font-size:14px;">📖</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ r.BOOK_TITLE|truncatechars:30 }}</td>
+                    <td>{{ r.MEMBER_NAME }}</td>
+                    <td>{{ r.CARD_NUMBER }}</td>
+                    <td>{{ r.BRANCH_NAME|default:"Any" }}</td>
+                    <td>{{ r.RESERVE_DATE|date:"d M Y" }}</td>
+                    <td>
+                        {% if r.AVAILABLE_COPIES > 0 %}
+                            <span class="badge badge-success">{{ r.AVAILABLE_COPIES }}</span>
+                        {% else %}
+                            <span class="badge badge-danger">0</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if r.STATUS == 'ACTIVE' %}
+                            <span class="badge badge-warning">ACTIVE</span>
+                        {% elif r.STATUS == 'ACCEPTED' %}
+                            <span class="badge badge-primary">ACCEPTED</span>
+                        {% elif r.STATUS == 'FULFILLED' %}
+                            <span class="badge badge-success">FULFILLED</span>
+                        {% elif r.STATUS == 'CANCELLED' %}
+                            <span class="badge badge-info">CANCELLED</span>
+                        {% else %}
+                            <span class="badge badge-danger">EXPIRED</span>
+                        {% endif %}
+                    </td>
+                    <td class="action-btns">
+                        {% if r.STATUS == 'ACTIVE' %}
+                            {% if r.AVAILABLE_COPIES > 0 %}
+                                <a href="/admin/reservations/{{ r.RESERVATION_ID }}/accept/"
+                                   class="btn btn-sm btn-primary"
+                                   onclick="return confirm('Accept this reservation and reserve a copy?');">Accept</a>
+                                <a href="/admin/reservations/{{ r.RESERVATION_ID }}/fulfill/"
+                                   class="btn btn-sm btn-success">Fulfill</a>
+                            {% endif %}
+                            <a href="/admin/reservations/{{ r.RESERVATION_ID }}/cancel/"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Cancel this reservation?')">Cancel</a>
+                        {% elif r.STATUS == 'ACCEPTED' %}
+                            <a href="/admin/reservations/{{ r.RESERVATION_ID }}/fulfill/"
+                               class="btn btn-sm btn-success">Fulfill</a>
+                            <a href="/admin/reservations/{{ r.RESERVATION_ID }}/cancel/"
+                               class="btn btn-sm btn-danger"
+                               onclick="return confirm('Cancel this reservation? The reserved copy will be released.')">Cancel</a>
+                        {% else %}
+                            <span style="color:#aaa;">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="10" style="text-align:center; color:#888;">No reservations found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

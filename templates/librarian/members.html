@@ -1,0 +1,60 @@
+{% extends 'librarian/base_librarian.html' %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Members</h1>
+    <div class="topbar-actions">
+        <a href="/librarian/create-user/">+ Create New User</a>
+    </div>
+</div>
+
+{% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Card #</th><th>Name</th><th>Email</th><th>Phone</th>
+                    <th>Type</th><th>Status</th><th>Expiry</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in members %}
+                <tr>
+                    <td>{{ m.CARD_NUMBER }}</td>
+                    <td>{{ m.FULL_NAME }}</td>
+                    <td>{{ m.EMAIL }}</td>
+                    <td>{{ m.PHONE }}</td>
+                    <td>{{ m.TYPE_NAME }}</td>
+                    <td>
+                        {% if m.MEMBERSHIP_STATUS %}
+                            <span class="badge badge-success">Active</span>
+                        {% else %}
+                            <span class="badge badge-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ m.EXPIRY_DATE|date:"d M Y" }}</td>
+                    <td class="action-btns">
+                        {% if m.MEMBERSHIP_STATUS %}
+                        <a href="/librarian/members/{{ m.MEMBER_ID }}/renew/"
+                           class="btn btn-sm btn-success"
+                           onclick="return confirm('Renew membership for 12 months?')">Renew</a>
+                        <a href="/librarian/members/{{ m.MEMBER_ID }}/cancel/"
+                           class="btn btn-sm btn-danger">Cancel</a>
+                        {% else %}
+                        <a href="/librarian/members/{{ m.MEMBER_ID }}/renew/"
+                           class="btn btn-sm btn-warning"
+                           onclick="return confirm('Reactivate and renew membership?')">Reactivate</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" style="text-align:center; color:#888;">No members found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

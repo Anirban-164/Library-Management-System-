@@ -1,0 +1,94 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Audit Logs{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>📋 Audit Logs</h1>
+</div>
+
+<!-- Action Category Filter Tabs -->
+<div class="filter-tabs">
+    <a href="?filter=all" class="{% if filter == 'all' %}active{% endif %}">All</a>
+    <a href="?filter=register" class="{% if filter == 'register' %}active{% endif %}">Registration</a>
+    <a href="?filter=membership" class="{% if filter == 'membership' %}active{% endif %}">Membership</a>
+    <a href="?filter=borrowing" class="{% if filter == 'borrowing' %}active{% endif %}">Borrowing</a>
+    <a href="?filter=reservation" class="{% if filter == 'reservation' %}active{% endif %}">Reservation</a>
+    <a href="?filter=fine" class="{% if filter == 'fine' %}active{% endif %}">Fine</a>
+    <a href="?filter=catalog" class="{% if filter == 'catalog' %}active{% endif %}">Catalog</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Logs ({{ logs|length }})</h3>
+    </div>
+    <div class="card-body" style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Time</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Entity</th>
+                    <th>Entity ID</th>
+                    <th>Description</th>
+                    <th>Changes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.AUDIT_ID }}</td>
+                    <td style="white-space: nowrap;">{{ log.CREATE_TIME|date:"d M Y H:i" }}</td>
+                    <td>
+                        {% if log.USER_NAME %}
+                            <strong>{{ log.USER_NAME }}</strong><br>
+                            <small style="color: #888;">#{{ log.USER_ID }}</small>
+                        {% else %}
+                            <span style="color: #aaa;">System</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if 'CANCEL' in log.ACTION %}
+                            <span class="badge badge-danger">{{ log.ACTION }}</span>
+                        {% elif 'APPROVE' in log.ACTION or 'ACCEPT' in log.ACTION or 'CREATE' in log.ACTION or 'REGISTER' in log.ACTION %}
+                            <span class="badge badge-success">{{ log.ACTION }}</span>
+                        {% elif 'REJECT' in log.ACTION %}
+                            <span class="badge badge-warning">{{ log.ACTION }}</span>
+                        {% elif 'RETURN' in log.ACTION or 'SETTLE' in log.ACTION or 'RENEW' in log.ACTION %}
+                            <span class="badge badge-info">{{ log.ACTION }}</span>
+                        {% else %}
+                            <span class="badge" style="background: #e9ecef; color: #495057;">{{ log.ACTION }}</span>
+                        {% endif %}
+                    </td>
+                    <td><span style="font-size: 12px; color: #666;">{{ log.ENTITY_TYPE }}</span></td>
+                    <td>{{ log.ENTITY_ID|default:"-" }}</td>
+                    <td style="max-width: 250px;">
+                        <small>{{ log.DESCRIPTION|default:"-"|truncatechars:80 }}</small>
+                    </td>
+                    <td style="max-width: 300px; font-size: 12px;">
+                        {% if log.OLD_VALUE or log.NEW_VALUE %}
+                        <div style="display: flex; flex-direction: column; gap: 4px;">
+                            {% if log.OLD_VALUE %}
+                            <div style="background: #f8d7da; padding: 4px 8px; border-radius: 4px; color: #721c24; word-break: break-all;">
+                                <strong>-</strong> {{ log.OLD_VALUE|truncatechars:60 }}
+                            </div>
+                            {% endif %}
+                            {% if log.NEW_VALUE %}
+                            <div style="background: #d4edda; padding: 4px 8px; border-radius: 4px; color: #155724; word-break: break-all;">
+                                <strong>+</strong> {{ log.NEW_VALUE|truncatechars:60 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                            <span style="color: #aaa;">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" style="text-align: center; padding: 30px; color: #888;">No audit logs found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

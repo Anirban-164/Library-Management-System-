@@ -1,0 +1,102 @@
+{% extends 'librarian/base_librarian.html' %}
+{% block title %}Membership Applications{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Membership Applications</h1>
+</div>
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="filter-tabs">
+    <a href="?filter=pending" class="{% if filter == 'pending' %}active{% endif %}">
+        Pending {% if counts.PENDING_COUNT %}<span class="count">{{ counts.PENDING_COUNT }}</span>{% endif %}
+    </a>
+    <a href="?filter=approved" class="{% if filter == 'approved' %}active{% endif %}">
+        Approved {% if counts.APPROVED_COUNT %}<span class="count">{{ counts.APPROVED_COUNT }}</span>{% endif %}
+    </a>
+    <a href="?filter=rejected" class="{% if filter == 'rejected' %}active{% endif %}">
+        Rejected {% if counts.REJECTED_COUNT %}<span class="count">{{ counts.REJECTED_COUNT }}</span>{% endif %}
+    </a>
+    <a href="?filter=all" class="{% if filter == 'all' %}active{% endif %}">All</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Applications ({{ applications|length }})</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Applicant</th>
+                    <th>Type</th>
+                    <th>Phone</th>
+                    <th>Applied</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for app in applications %}
+                <tr>
+                    <td>#{{ app.APPLICATION_ID }}</td>
+                    <td>
+                        <strong>{{ app.FULL_NAME }}</strong><br>
+                        <small>{{ app.EMAIL }}</small>
+                    </td>
+                    <td>
+                        <span class="badge badge-info">{{ app.TYPE_NAME }}</span><br>
+                        <small>&#2547;{{ app.MEMBERSHIP_FEE }}/year</small>
+                    </td>
+                    <td>{{ app.PHONE }}</td>
+                    <td>{{ app.APPLIED_AT|date:"d M Y" }}<br><small>{{ app.APPLIED_AT|time:"H:i" }}</small></td>
+                    <td>
+                        {% if app.STATUS == 'PENDING' %}
+                        <span class="badge badge-warning">Pending</span>
+                        {% elif app.STATUS == 'APPROVED' %}
+                        <span class="badge badge-success">Approved</span>
+                        {% else %}
+                        <span class="badge badge-danger">Rejected</span>
+                        {% endif %}
+                    </td>
+                    <td class="action-btns">
+                        <a href="/librarian/applications/{{ app.APPLICATION_ID }}/"
+                           class="btn btn-sm btn-primary">View</a>
+                        {% if app.STATUS == 'PENDING' %}
+                        <a href="/librarian/applications/{{ app.APPLICATION_ID }}/approve/"
+                           class="btn btn-sm btn-success"
+                           onclick="return confirm('Approve this application?')">
+                            &#10003; Approve
+                        </a>
+                        <a href="/librarian/applications/{{ app.APPLICATION_ID }}/reject/"
+                           class="btn btn-sm btn-danger">
+                            &#10007; Reject
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" style="text-align: center; color: #888; padding: 20px;">No applications found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .filter-tabs .count {
+        background: #e74c3c;
+        color: white;
+        padding: 2px 8px;
+        border-radius: 10px;
+        font-size: 11px;
+        margin-left: 5px;
+    }
+</style>
+{% endblock %}

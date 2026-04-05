@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Panel{% endblock %} - Library Admin</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background: #1a1a2e;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+        .sidebar-header {
+            padding: 20px;
+            background: #16213e;
+            text-align: center;
+        }
+        .sidebar-header h2 { font-size: 18px; }
+        .sidebar-header small { color: #888; }
+        
+        .sidebar-menu { padding: 15px 0; }
+        .menu-section {
+            padding: 10px 20px;
+            color: #888;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .sidebar-menu a {
+            display: block;
+            padding: 12px 20px;
+            color: #ccc;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background: #16213e;
+            color: white;
+            border-left-color: #e94560;
+        }
+        .sidebar-menu a span { margin-right: 10px; }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 250px;
+            flex: 1;
+            padding: 20px;
+        }
+        
+        /* Top Bar */
+        .topbar {
+            background: white;
+            padding: 15px 25px;
+            margin: -20px -20px 20px -20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .topbar h1 { font-size: 22px; color: #333; }
+        .topbar-actions a {
+            padding: 8px 15px;
+            background: #e94560;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            margin-left: 10px;
+        }
+        .topbar-actions a.secondary {
+            background: #6c757d;
+        }
+        
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        .card-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-header h3 { font-size: 16px; color: #333; }
+        .card-body { padding: 20px; }
+        
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th { 
+            background: #f8f9fa; 
+            font-weight: 600;
+            color: #555;
+        }
+        tr:hover { background: #f8f9fa; }
+        
+        /* Buttons */
+        .btn {
+            padding: 6px 12px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 13px;
+            display: inline-block;
+            cursor: pointer;
+            border: none;
+        }
+        .btn-primary { background: #3498db; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-warning { background: #f39c12; color: white; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .btn-sm { padding: 4px 8px; font-size: 12px; }
+        
+        /* Status Badges */
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-info { background: #d1ecf1; color: #0c5460; }
+        
+        /* Forms */
+        .form-group { margin-bottom: 20px; }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #333;
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 5px rgba(52,152,219,0.3);
+        }
+        
+        /* Alerts */
+        .alert {
+            padding: 12px 20px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .alert-danger { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .alert-warning { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .stat-card h4 { color: #888; font-size: 13px; margin-bottom: 10px; }
+        .stat-card .value { font-size: 28px; font-weight: bold; color: #333; }
+        .stat-card.primary { border-left: 4px solid #3498db; }
+        .stat-card.success { border-left: 4px solid #27ae60; }
+        .stat-card.warning { border-left: 4px solid #f39c12; }
+        .stat-card.danger { border-left: 4px solid #e74c3c; }
+        
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .filter-tabs a {
+            padding: 8px 16px;
+            background: #e9ecef;
+            color: #495057;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        .filter-tabs a.active {
+            background: #3498db;
+            color: white;
+        }
+        
+        /* Action buttons in table */
+        .action-btns { white-space: nowrap; }
+        .action-btns a, .action-btns button { margin-right: 5px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>📚 Library Admin</h2>
+            <small>Management System</small>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-section">Main</div>
+            <a href="/admin/" class="{% if request.path == '/admin/' %}active{% endif %}">
+                <span>📊</span> Dashboard
+            </a>
+
+            <div class="menu-section">Notifications</div>
+            <a href="/admin/notifications/" class="{% if 'notifications' in request.path %}active{% endif %}">
+                <span>🔔</span> Notifications
+            </a>
+            
+            <div class="menu-section">Users & Members</div>
+            <a href="/admin/users/" class="{% if 'users' in request.path %}active{% endif %}">
+                <span>👥</span> Users
+            </a>
+            <a href="/admin/members/" class="{% if 'members' in request.path %}active{% endif %}">
+                <span>🎫</span> Members
+            </a>
+            
+            <div class="menu-section">Catalog</div>
+            <a href="/admin/books/" class="{% if 'books' in request.path %}active{% endif %}">
+                <span>📚</span> Books
+            </a>
+            <a href="/admin/authors/" class="{% if 'authors' in request.path %}active{% endif %}">
+                <span>✍️</span> Authors
+            </a>
+            <a href="/admin/genres/" class="{% if 'genres' in request.path %}active{% endif %}">
+                <span>🏷️</span> Genres
+            </a>
+            <a href="/admin/publishers/" class="{% if 'publishers' in request.path %}active{% endif %}">
+                <span>🏢</span> Publishers
+            </a>
+            
+            <div class="menu-section">Circulation</div>
+            <a href="/admin/borrowings/" class="{% if 'borrowings' in request.path %}active{% endif %}">
+                <span>📖</span> Borrowings
+            </a>
+            <a href="/admin/reservations/" class="{% if 'reservations' in request.path %}active{% endif %}">
+                <span>🔖</span> Reservations
+            </a>
+            <a href="/admin/fines/" class="{% if 'fines' in request.path %}active{% endif %}">
+                <span>💰</span> Fines
+            </a>
+            
+            <div class="menu-section">Settings</div>
+            <a href="/admin/branches/" class="{% if 'branches' in request.path %}active{% endif %}">
+                <span>🏛️</span> Branches
+            </a>
+            <a href="/admin/reports/" class="{% if 'reports' in request.path %}active{% endif %}">
+                <span>📈</span> Reports
+            </a>
+            <a href="/admin/audit-logs/" class="{% if 'audit-logs' in request.path %}active{% endif %}">
+                <span>📋</span> Audit Logs
+            </a>
+            
+            <div class="menu-section">Account</div>
+            <a href="/dashboard/">
+                <span>🏠</span> Back to Site
+            </a>
+            <a href="/logout/">
+                <span>🚪</span> Logout
+            </a>
+        </div>
+    </div>
+    
+    <div class="main-content">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

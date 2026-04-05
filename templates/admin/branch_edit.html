@@ -1,0 +1,41 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Edit Branch{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Edit Branch: {{ branch.NAME }}</h1>
+    <div class="topbar-actions">
+        <a href="/admin/branches/" class="secondary">← Back to Branches</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" style="max-width: 500px;">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Branch Name *</label>
+                <input type="text" name="name" class="form-control" value="{{ branch.NAME }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Address</label>
+                <textarea name="address" class="form-control" rows="3">{{ branch.ADDRESS|default:'' }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label>Phone</label>
+                <input type="text" name="phone" class="form-control" value="{{ branch.PHONE|default:'' }}" maxlength="11">
+            </div>
+            
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" class="form-control" value="{{ branch.EMAIL|default:'' }}">
+            </div>
+            
+            <button type="submit" class="btn btn-success">Update Branch</button>
+            <a href="/admin/branches/" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

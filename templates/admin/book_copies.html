@@ -1,0 +1,91 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Book Copies{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Copies: {{ book.TITLE|truncatechars:50 }}</h1>
+    <div class="topbar-actions">
+        <a href="/admin/books/" class="secondary">← Back to Books</a>
+    </div>
+</div>
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h3>Add New Copy</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="/admin/books/{{ book.BOOK_ID }}/copies/add/" style="display: flex; gap: 15px; align-items: end;">
+            {% csrf_token %}
+            <div class="form-group" style="margin: 0; flex: 1;">
+                <label>Branch & Shelf *</label>
+                <select name="shelf_id" class="form-control" required>
+                    <option value="">Select Location</option>
+                    {% for b in branches %}
+                    <option value="{{ b.SHELF_ID }}">{{ b.NAME }} - Shelf {{ b.CODE }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin: 0;">
+                <label>Condition</label>
+                <select name="condition" class="form-control">
+                    <option value="NEW">New</option>
+                    <option value="GOOD">Good</option>
+                    <option value="FAIR">Fair</option>
+                    <option value="POOR">Poor</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success">Add Copy</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Existing Copies ({{ copies|length }})</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Copy ID</th>
+                    <th>Branch</th>
+                    <th>Shelf</th>
+                    <th>Status</th>
+                    <th>Condition</th>
+                    <th>Acquired</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in copies %}
+                <tr>
+                    <td>{{ c.COPY_ID }}</td>
+                    <td>{{ c.BRANCH_NAME|default:"-" }}</td>
+                    <td>{{ c.SHELF_CODE|default:"-" }}</td>
+                    <td>
+                        {% if c.STATUS == 'AVAILABLE' %}
+                        <span class="badge badge-success">Available</span>
+                        {% elif c.STATUS == 'BORROWED' %}
+                        <span class="badge badge-warning">Borrowed</span>
+                        {% elif c.STATUS == 'RESERVED' %}
+                        <span class="badge badge-info">Reserved</span>
+                        {% else %}
+                        <span class="badge badge-danger">{{ c.STATUS }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ c.CONDITION }}</td>
+                    <td>{{ c.ACQUISITION_DATE|date:"d M Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6">No copies yet</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Library Management{% endblock %}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f5f5;
+        }
+        body.logged-in {
+            display: flex;
+            min-height: 100vh;
+        }
+        body.logged-out {
+            padding: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background: #000000;
+            color: white;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-header {
+            padding: 24px 20px;
+            background: #1a252f;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+        }
+        .sidebar-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ecf0f1;
+            margin-bottom: 2px;
+        }
+        .sidebar-header .lib-label {
+            font-size: 11px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+        .sidebar-user {
+            padding: 18px 20px;
+            border-bottom: 1px solid rgba(255,255,255,.08);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sidebar-user .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #3498db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .sidebar-user .user-info {
+            overflow: hidden;
+        }
+        .sidebar-user .user-info .name {
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sidebar-user .user-info .role {
+            font-size: 11px;
+            color: #95a5a6;
+        }
+        .sidebar-menu {
+            padding: 12px 0;
+            flex: 1;
+        }
+        .menu-label {
+            padding: 10px 20px 6px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #7f8c8d;
+        }
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 20px;
+            color: #bdc3c7;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all .2s;
+            border-left: 3px solid transparent;
+        }
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: #34495e;
+            color: #fff;
+            border-left-color: #3498db;
+        }
+        .sidebar-menu a .icon {
+            font-size: 16px;
+            width: 22px;
+            text-align: center;
+        }
+        .sidebar-bottom {
+            padding: 14px 20px;
+            border-top: 1px solid rgba(255,255,255,.08);
+        }
+        .sidebar-bottom a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            color: #e74c3c;
+            text-decoration: none;
+            font-size: 14px;
+            transition: color .2s;
+        }
+        .sidebar-bottom a:hover {
+            color: #ff6b6b;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 240px;
+            flex: 1;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* Shared Styles */
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #2c3e50;
+            color: white;
+            font-weight: 600;
+        }
+        tr:hover {
+            background: #f8f9fa;
+        }
+        .count {
+            color: #666;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body class="{% if request.session.user_id %}logged-in{% else %}logged-out{% endif %}">
+    {% if request.session.user_id %}
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <h2>&#128218; Library</h2>
+            <span class="lib-label">Management System</span>
+        </div>
+        <div class="sidebar-user">
+            <div class="avatar">{{ request.session.user_name|first }}</div>
+            <div class="user-info">
+                <div class="name">{{ request.session.user_name }}</div>
+                <div class="role">{{ request.session.user_role }}</div>
+            </div>
+        </div>
+        <div class="sidebar-menu">
+            <div class="menu-label">Navigation</div>
+            <a href="/"><span class="icon">&#127968;</span> Home</a>
+            <a href="/dashboard/"><span class="icon">&#128202;</span> Dashboard</a>
+            <a href="/notifications/"><span class="icon">&#128276;</span> Notifications</a>
+
+            <div class="menu-label">Catalogue</div>
+            <a href="/books/"><span class="icon">&#128214;</span> Books</a>
+            <a href="/authors/"><span class="icon">&#9997;&#65039;</span> Authors</a>
+            <a href="/genres/"><span class="icon">&#127991;&#65039;</span> Genres</a>
+
+            <div class="menu-label">Library</div>
+            <a href="/members/"><span class="icon">&#128101;</span> Members</a>
+            <a href="/branches/"><span class="icon">&#127970;</span> Branches</a>
+
+            {% if request.session.user_role == 'MEMBER' %}
+            <div class="menu-label">My Library</div>
+            <a href="/my-borrowings/"><span class="icon">&#128214;</span> My Borrowings</a>
+            <a href="/my-reservations/"><span class="icon">&#128278;</span> My Reservations</a>
+            {% endif %}
+
+            {% if request.session.user_role == 'NON-MEMBER' %}
+            <div class="menu-label">Membership</div>
+            <a href="/apply-membership/"><span class="icon">&#128221;</span> Apply</a>
+            <a href="/application-status/"><span class="icon">&#128203;</span> Application Status</a>
+            {% endif %}
+
+            {% if request.session.user_role == 'LIBRARIAN' %}
+            <div class="menu-label">Librarian</div>
+            <a href="/librarian/"><span class="icon">&#128218;</span> Librarian Panel</a>
+            {% endif %}
+
+            {% if request.session.user_role == 'ADMIN' %}
+            <div class="menu-label">Admin</div>
+            <a href="/admin/"><span class="icon">&#9881;&#65039;</span> Admin Panel</a>
+            {% endif %}
+        </div>
+        <div class="sidebar-bottom">
+            <a href="/logout/"><span class="icon">&#128682;</span> Logout</a>
+        </div>
+    </aside>
+    {% endif %}
+
+    <!-- Page Content -->
+    <div class="{% if request.session.user_id %}main-content{% endif %}">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

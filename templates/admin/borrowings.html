@@ -1,0 +1,85 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Borrowings{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Borrowing Management</h1>
+</div>
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="filter-tabs">
+    <a href="?filter=active" class="{% if filter == 'active' %}active{% endif %}">Active</a>
+    <a href="?filter=overdue" class="{% if filter == 'overdue' %}active{% endif %}">Overdue</a>
+    <a href="?filter=all" class="{% if filter == 'all' %}active{% endif %}">All</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Borrowings ({{ borrowings|length }})</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th></th>
+                    <th>Member</th>
+                    <th>Book</th>
+                    <th>Issue Date</th>
+                    <th>Due Date</th>
+                    <th>Return Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in borrowings %}
+                <tr>
+                    <td>{{ b.ISSUE_ID }}</td>
+                    <td>
+                        {% if b.COVER_PAGE %}
+                        <img src="{{ b.COVER_PAGE }}" alt="" style="width:34px; height:48px; object-fit:cover; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,.12);">
+                        {% else %}
+                        <span style="display:inline-block; width:34px; height:48px; background:linear-gradient(135deg,#667eea,#764ba2); border-radius:3px; text-align:center; line-height:48px; font-size:14px;">📖</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ b.CARD_NUMBER }}</strong><br>
+                        <small>{{ b.FULL_NAME }}</small>
+                    </td>
+                    <td>{{ b.TITLE|truncatechars:30 }}</td>
+                    <td>{{ b.ISSUE_DATE|date:"d M Y" }}</td>
+                    <td>{{ b.DUE_DATE|date:"d M Y" }}</td>
+                    <td>{{ b.RETURN_DATE|date:"d M Y"|default:"-" }}</td>
+                    <td>
+                        {% if b.STATUS == 'RETURNED' %}
+                        <span class="badge badge-success">Returned</span>
+                        {% elif b.STATUS == 'OVERDUE' %}
+                        <span class="badge badge-danger">Overdue</span>
+                        {% else %}
+                        <span class="badge badge-warning">Active</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if b.STATUS != 'RETURNED' %}
+                        <a href="/admin/borrowings/{{ b.ISSUE_ID }}/return/" 
+                           class="btn btn-sm btn-success"
+                           onclick="return confirm('Process return for this book?')">
+                            Return
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9">No borrowings found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

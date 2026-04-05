@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block title %}Login - Library{% endblock %}
+{% block content %}
+<div class="auth-container">
+    <h1>User Login</h1>
+    
+    {% if error %}
+    <p class="error-msg">{{ error }}</p>
+    {% endif %}
+    
+    {% if message %}
+    <p class="success-msg">{{ message }}</p>
+    {% endif %}
+    
+    <form method="POST" class="auth-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" name="email" id="email" required placeholder="Enter your email">
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" name="password" id="password" required placeholder="Enter your password">
+        </div>
+        
+        <button type="submit" class="btn-primary">Login</button>
+    </form>
+    
+    <div class="auth-links">
+        <p>Don't have an account? <a href="/register/">Create Account</a></p>
+        <p>Are you an admin? <a href="/admin-login/">Admin Login</a></p>
+    </div>
+</div>
+
+<style>
+    .auth-container {
+        max-width: 400px;
+        margin: 40px auto;
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .auth-container h1 {
+        text-align: center;
+        margin-bottom: 25px;
+        color: #2c3e50;
+    }
+    .auth-form .form-group {
+        margin-bottom: 20px;
+    }
+    .auth-form label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #333;
+    }
+    .auth-form input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+    .auth-form input:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+    }
+    .btn-primary {
+        width: 100%;
+        padding: 12px;
+        background: #2c3e50;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    .btn-primary:hover {
+        background: #34495e;
+    }
+    .auth-links {
+        margin-top: 20px;
+        text-align: center;
+    }
+    .auth-links p {
+        margin: 8px 0;
+        color: #666;
+    }
+    .auth-links a {
+        color: #3498db;
+        text-decoration: none;
+    }
+    .auth-links a:hover {
+        text-decoration: underline;
+    }
+    .error-msg {
+        background: #fee;
+        color: #c0392b;
+        padding: 10px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+    .success-msg {
+        background: #e8f5e9;
+        color: #27ae60;
+        padding: 10px;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        text-align: center;
+    }
+</style>
+{% endblock %}

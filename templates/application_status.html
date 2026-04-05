@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+{% block title %}Application Status - Library{% endblock %}
+{% block content %}
+<div class="status-container">
+    
+    {% if success %}
+    <div class="status-card success">
+        <div class="status-icon">✅</div>
+        <h1>Application Submitted!</h1>
+        <p>{{ message }}</p>
+        <div class="status-details">
+            <p>Your application is now <strong>PENDING</strong> review.</p>
+            <p>A librarian or admin will review your application shortly.</p>
+        </div>
+        <a href="/dashboard/" class="btn-primary">Go to Dashboard</a>
+    </div>
+    
+    {% elif status == 'PENDING' %}
+    <div class="status-card pending">
+        <div class="status-icon">⏳</div>
+        <h1>Application Pending</h1>
+        <p>Your membership application is being reviewed.</p>
+        <div class="status-details">
+            <table>
+                <tr>
+                    <th>Application ID:</th>
+                    <td>#{{ application.APPLICATION_ID }}</td>
+                </tr>
+                <tr>
+                    <th>Membership Type:</th>
+                    <td>{{ application.TYPE_NAME }}</td>
+                </tr>
+                <tr>
+                    <th>Applied On:</th>
+                    <td>{{ application.APPLIED_AT|date:"d M Y, h:i A" }}</td>
+                </tr>
+                <tr>
+                    <th>Status:</th>
+                    <td><span class="badge pending">PENDING</span></td>
+                </tr>
+            </table>
+        </div>
+        <p class="note">Please wait while a librarian reviews your application. This usually takes 1-2 business days.</p>
+        <a href="/dashboard/" class="btn-secondary">Back to Dashboard</a>
+    </div>
+    
+    {% elif status == 'APPROVED' %}
+    <div class="status-card approved">
+        <div class="status-icon">🎉</div>
+        <h1>Application Approved!</h1>
+        <p>Congratulations! Your membership has been activated.</p>
+        <div class="status-details">
+            <table>
+                <tr>
+                    <th>Membership Type:</th>
+                    <td>{{ application.TYPE_NAME }}</td>
+                </tr>
+                <tr>
+                    <th>Approved On:</th>
+                    <td>{{ application.REVIEWED_AT|date:"d M Y, h:i A" }}</td>
+                </tr>
+            </table>
+        </div>
+        <a href="/dashboard/" class="btn-primary">Go to Dashboard</a>
+    </div>
+    
+    {% elif status == 'REJECTED' %}
+    <div class="status-card rejected">
+        <div class="status-icon">❌</div>
+        <h1>Application Rejected</h1>
+        <p>Unfortunately, your membership application was not approved.</p>
+        <div class="status-details">
+            <table>
+                <tr>
+                    <th>Application ID:</th>
+                    <td>#{{ application.APPLICATION_ID }}</td>
+                </tr>
+                <tr>
+                    <th>Membership Type:</th>
+                    <td>{{ application.TYPE_NAME }}</td>
+                </tr>
+                <tr>
+                    <th>Rejected On:</th>
+                    <td>{{ application.REVIEWED_AT|date:"d M Y, h:i A" }}</td>
+                </tr>
+                <tr>
+                    <th>Reason:</th>
+                    <td>{{ application.REJECTION_REASON|default:"No reason provided" }}</td>
+                </tr>
+            </table>
+        </div>
+        <div class="action-buttons">
+            <a href="/apply-membership/" class="btn-primary">Apply Again</a>
+            <a href="/dashboard/" class="btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+    {% endif %}
+    
+</div>
+
+<style>
+    .status-container {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    
+    .status-card {
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        text-align: center;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    
+    .status-icon {
+        font-size: 64px;
+        margin-bottom: 20px;
+    }
+    
+    .status-card h1 {
+        margin-bottom: 10px;
+        color: #2c3e50;
+    }
+    
+    .status-card > p {
+        color: #666;
+        margin-bottom: 25px;
+    }
+    
+    .status-details {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 25px;
+        text-align: left;
+    }
+    
+    .status-details table {
+        width: 100%;
+    }
+    
+    .status-details th {
+        text-align: left;
+        padding: 8px 0;
+        color: #666;
+        width: 40%;
+    }
+    
+    .status-details td {
+        padding: 8px 0;
+        color: #333;
+        font-weight: 500;
+    }
+    
+    .badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    
+    .badge.pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .badge.approved {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .badge.rejected {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .note {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+    
+    .btn-primary {
+        display: inline-block;
+        padding: 12px 30px;
+        background: #27ae60;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: 600;
+        transition: background 0.3s;
+    }
+    
+    .btn-primary:hover {
+        background: #2ecc71;
+    }
+    
+    .btn-secondary {
+        display: inline-block;
+        padding: 12px 30px;
+        background: #95a5a6;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        font-weight: 600;
+        margin-left: 10px;
+    }
+    
+    .btn-secondary:hover {
+        background: #7f8c8d;
+    }
+    
+    .action-buttons {
+        margin-top: 20px;
+    }
+    
+    /* Card type specific styles */
+    .status-card.success {
+        border-top: 4px solid #27ae60;
+    }
+    
+    .status-card.pending {
+        border-top: 4px solid #f39c12;
+    }
+    
+    .status-card.approved {
+        border-top: 4px solid #27ae60;
+    }
+    
+    .status-card.rejected {
+        border-top: 4px solid #e74c3c;
+    }
+</style>
+{% endblock %}

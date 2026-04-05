@@ -1,0 +1,95 @@
+{% extends 'librarian/base_librarian.html' %}
+{% block title %}Issue Book{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Issue Book to Member</h1>
+    <div class="topbar-actions">
+        <a href="/librarian/borrowings/" class="secondary">&#8592; Back to Borrowings</a>
+    </div>
+</div>
+
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+<div class="card">
+    <div class="card-header"><h3>Select Member and Book</h3></div>
+    <div class="card-body">
+        <form method="post" id="issueForm">
+            {% csrf_token %}
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label for="member_id">Member</label>
+                    <select name="member_id" id="member_id" class="form-control" required>
+                        <option value="">-- Select Member --</option>
+                        {% for m in members %}
+                        <option value="{{ m.MEMBER_ID }}"
+                                {% if selected_member_id == m.MEMBER_ID|stringformat:"d" %}selected{% endif %}>
+                            {{ m.CARD_NUMBER }} — {{ m.FULL_NAME }} ({{ m.TYPE_NAME }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="book_select">Book</label>
+                    <select id="book_select" class="form-control" onchange="selectBook(this.value)" required>
+                        <option value="">-- Select Book --</option>
+                        {% for b in books %}
+                        <option value="{{ b.BOOK_ID }}"
+                                {% if selected_book_id == b.BOOK_ID|stringformat:"d" %}selected{% endif %}>
+                            {{ b.TITLE|truncatechars:60 }} ({{ b.AVAILABLE_COPIES }} available)
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <input type="hidden" name="book_id" id="book_id" value="{{ selected_book_id }}">
+                </div>
+            </div>
+
+            {% if available_copies %}
+            <div class="form-group">
+                <label>Select Copy</label>
+                <table>
+                    <thead>
+                        <tr><th></th><th>Copy ID</th><th>Branch</th><th>Shelf</th><th>Condition</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for c in available_copies %}
+                        <tr>
+                            <td><input type="radio" name="copy_id" value="{{ c.COPY_ID }}" {% if forloop.first %}checked{% endif %}></td>
+                            <td>{{ c.COPY_ID }}</td>
+                            <td>{{ c.BRANCH_NAME|default:"N/A" }}</td>
+                            <td>{{ c.SHELF_CODE|default:"N/A" }}</td>
+                            <td>{{ c.CONDITION }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <button type="submit" class="btn btn-success" onclick="return confirm('Issue this book?')">
+                &#10003; Issue Book
+            </button>
+            {% elif selected_book_id %}
+            <div class="alert alert-danger" style="margin-top:15px;">
+                No available copies for this book.
+            </div>
+            {% endif %}
+
+            <a href="/librarian/borrowings/" class="btn btn-secondary" style="margin-left:10px;">Cancel</a>
+        </form>
+    </div>
+</div>
+
+<script>
+function selectBook(bookId) {
+    document.getElementById('book_id').value = bookId;
+    if (bookId) {
+        // Reload page with selected book to show copies
+        var memberId = document.getElementById('member_id').value;
+        var url = '/librarian/borrowings/issue/?book_id=' + bookId;
+        if (memberId) url += '&member_id=' + memberId;
+        window.location.href = url;
+    }
+}
+</script>
+{% endblock %}

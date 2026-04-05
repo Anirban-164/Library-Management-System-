@@ -1,0 +1,52 @@
+{% extends 'librarian/base_librarian.html' %}
+{% block title %}Application #{{ application.APPLICATION_ID }}{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Application #{{ application.APPLICATION_ID }}</h1>
+    <div class="topbar-actions">
+        <a href="/librarian/applications/" class="secondary">Back</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h3>Applicant Details</h3></div>
+    <div class="card-body">
+        <table style="max-width:600px;">
+            <tr><th style="width:180px;">Name</th><td>{{ application.FULL_NAME }}</td></tr>
+            <tr><th>Email</th><td>{{ application.EMAIL }}</td></tr>
+            <tr><th>Phone</th><td>{{ application.PHONE }}</td></tr>
+            <tr><th>Address</th><td>{{ application.ADDRESS }}</td></tr>
+            <tr><th>Membership Type</th><td>{{ application.TYPE_NAME }}</td></tr>
+            <tr><th>Fee</th><td>&#2547;{{ application.MEMBERSHIP_FEE }}</td></tr>
+            <tr><th>Max Borrowings</th><td>{{ application.MAX_ACTIVE_BORROWINGS }}</td></tr>
+            <tr><th>Loan Period</th><td>{{ application.LOAN_PERIOD_DAYS }} days</td></tr>
+            <tr><th>Applied At</th><td>{{ application.APPLIED_AT }}</td></tr>
+            <tr><th>Status</th><td>
+                {% if application.STATUS == 'PENDING' %}
+                    <span class="badge badge-warning">PENDING</span>
+                {% elif application.STATUS == 'APPROVED' %}
+                    <span class="badge badge-success">APPROVED</span>
+                {% else %}
+                    <span class="badge badge-danger">REJECTED</span>
+                {% endif %}
+            </td></tr>
+            {% if application.REVIEWER_NAME %}
+            <tr><th>Reviewed By</th><td>{{ application.REVIEWER_NAME }}</td></tr>
+            <tr><th>Reviewed At</th><td>{{ application.REVIEWED_AT }}</td></tr>
+            {% endif %}
+            {% if application.REJECTION_REASON %}
+            <tr><th>Rejection Reason</th><td style="color:#e74c3c;">{{ application.REJECTION_REASON }}</td></tr>
+            {% endif %}
+        </table>
+
+        {% if application.STATUS == 'PENDING' %}
+        <div style="margin-top: 25px; display: flex; gap: 10px;">
+            <a href="/librarian/applications/{{ application.APPLICATION_ID }}/approve/"
+               class="btn btn-success" style="padding:10px 25px;">Approve</a>
+            <a href="/librarian/applications/{{ application.APPLICATION_ID }}/reject/"
+               class="btn btn-danger" style="padding:10px 25px;">Reject</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

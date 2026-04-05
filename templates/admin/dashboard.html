@@ -1,0 +1,106 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Dashboard</h1>
+    <div class="topbar-actions">
+        <span>Welcome, {{ request.session.user_name }}</span>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card primary">
+        <h4>Total Users</h4>
+        <div class="value">{{ stats.users.TOTAL_USERS }}</div>
+        <small>{{ stats.users.ACTIVE_USERS }} active</small>
+    </div>
+    <div class="stat-card success">
+        <h4>Active Members</h4>
+        <div class="value">{{ stats.members.ACTIVE_MEMBERS }}</div>
+        <small>{{ stats.members.TOTAL_MEMBERS }} total</small>
+    </div>
+    <div class="stat-card warning">
+        <h4>Active Borrowings</h4>
+        <div class="value">{{ stats.borrowings.ACTIVE_BORROWINGS }}</div>
+        <small>{{ stats.borrowings.OVERDUE }} overdue</small>
+    </div>
+    <div class="stat-card danger">
+        <h4>Unpaid Fines</h4>
+        <div class="value">৳{{ stats.fines.UNPAID_FINES }}</div>
+        <small>৳{{ stats.fines.COLLECTED_FINES }} collected</small>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <div class="card">
+        <div class="card-header">
+            <h3>📖 Recent Borrowings</h3>
+            <a href="/admin/borrowings/" class="btn btn-sm btn-primary">View All</a>
+        </div>
+        <div class="card-body">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Member</th>
+                        <th>Book</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for b in recent_borrowings %}
+                    <tr>
+                        <td>{{ b.FULL_NAME }}</td>
+                        <td>{{ b.TITLE|truncatechars:30 }}</td>
+                        <td>{{ b.ISSUE_DATE|date:"d M Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3">No recent borrowings</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3>🎫 New Members</h3>
+            <a href="/admin/members/" class="btn btn-sm btn-primary">View All</a>
+        </div>
+        <div class="card-body">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Card #</th>
+                        <th>Joined</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in recent_members %}
+                    <tr>
+                        <td>{{ m.FULL_NAME }}</td>
+                        <td>{{ m.CARD_NUMBER }}</td>
+                        <td>{{ m.ACTIVATION_DATE|date:"d M Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3">No recent members</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 20px;">
+    <div class="card-header">
+        <h3>⚡ Quick Actions</h3>
+    </div>
+    <div class="card-body">
+        <a href="/admin/users/add/" class="btn btn-primary">Add User</a>
+        <a href="/admin/books/add/" class="btn btn-success">Add Book</a>
+        <a href="/admin/branches/add/" class="btn btn-warning">Add Branch</a>
+        <a href="/admin/borrowings/?filter=overdue" class="btn btn-danger">View Overdue</a>
+        <a href="/admin/reports/" class="btn btn-secondary">View Reports</a>
+    </div>
+</div>
+{% endblock %}

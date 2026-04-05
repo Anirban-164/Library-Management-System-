@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}My Borrowings - Library{% endblock %}
+{% block content %}
+<style>
+    .badge {
+        padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;
+    }
+    .badge-active { background: #d1ecf1; color: #0c5460; }
+    .badge-overdue { background: #f8d7da; color: #721c24; }
+    .badge-returned { background: #d4edda; color: #155724; }
+    .summary-grid {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px; margin-bottom: 25px;
+    }
+    .summary-card {
+        background: white; padding: 18px; border-radius: 8px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-align: center;
+    }
+    .summary-card h4 { color: #888; font-size: 12px; margin-bottom: 8px; text-transform: uppercase; }
+    .summary-card .value { font-size: 26px; font-weight: bold; }
+    .summary-card.active .value { color: #0c5460; }
+    .summary-card.overdue .value { color: #721c24; }
+    .summary-card.returned .value { color: #155724; }
+    .summary-card.total .value { color: #333; }
+    .filter-tabs {
+        display: flex; gap: 10px; margin-bottom: 20px;
+    }
+    .filter-tabs a {
+        padding: 8px 16px; background: #e9ecef; color: #495057;
+        text-decoration: none; border-radius: 4px; font-size: 14px;
+    }
+    .filter-tabs a.active { background: #2c3e50; color: white; }
+    .fine-box {
+        background: #fff3cd; border: 1px solid #ffc107; border-radius: 8px;
+        padding: 15px 20px; margin-bottom: 20px;
+    }
+    .fine-box h3 { color: #856404; font-size: 16px; margin-bottom: 10px; }
+    .fine-item { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #ffe69c; }
+    .fine-item:last-child { border-bottom: none; }
+    .fine-amount { font-weight: 700; color: #856404; }
+</style>
+
+<h1>My Borrowings</h1>
+
+{% if summary %}
+<div class="summary-grid">
+    <div class="summary-card total">
+        <h4>Total</h4>
+        <div class="value">{{ summary.TOTAL|default:"0" }}</div>
+    </div>
+    <div class="summary-card active">
+        <h4>Active</h4>
+        <div class="value">{{ summary.ACTIVE_COUNT|default:"0" }}</div>
+    </div>
+    <div class="summary-card overdue">
+        <h4>Overdue</h4>
+        <div class="value">{{ summary.OVERDUE_COUNT|default:"0" }}</div>
+    </div>
+    <div class="summary-card returned">
+        <h4>Returned</h4>
+        <div class="value">{{ summary.RETURNED_COUNT|default:"0" }}</div>
+    </div>
+</div>
+{% endif %}
+
+{% if fines %}
+<div class="fine-box">
+    <h3>&#9888; Outstanding Fines</h3>
+    {% for f in fines %}
+    <div class="fine-item">
+        <span>{{ f.BOOK_TITLE|truncatechars:40 }} ({{ f.OVERDUE_DAYS }} days overdue)</span>
+        <span class="fine-amount">&#2547;{{ f.AMOUNT }}</span>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="filter-tabs">
+    <a href="?filter=all" class="{% if filter == 'all' %}active{% endif %}">All</a>
+    <a href="?filter=active" class="{% if filter == 'active' %}active{% endif %}">Active</a>
+    <a href="?filter=overdue" class="{% if filter == 'overdue' %}active{% endif %}">Overdue</a>
+    <a href="?filter=returned" class="{% if filter == 'returned' %}active{% endif %}">Returned</a>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th></th>
+            <th>Book</th>
+            <th>Issue Date</th>
+            <th>Due Date</th>
+            <th>Return Date</th>
+            <th>Status</th>
+            <th>Overdue Days</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for b in borrowings %}
+        <tr>
+            <td>{{ b.ISSUE_ID }}</td>
+            <td>
+                {% if b.COVER_PAGE %}
+                <img src="{{ b.COVER_PAGE }}" alt="" style="width:36px; height:50px; object-fit:cover; border-radius:4px; box-shadow: 0 1px 3px rgba(0,0,0,.12);">
+                {% else %}
+                <span style="display:inline-block; width:36px; height:50px; background:linear-gradient(135deg,#667eea,#764ba2); border-radius:4px; text-align:center; line-height:50px; font-size:14px;">📖</span>
+                {% endif %}
+            </td>
+            <td><strong>{{ b.BOOK_TITLE }}</strong></td>
+            <td>{{ b.ISSUE_DATE|date:"d M Y" }}</td>
+            <td>{{ b.DUE_DATE|date:"d M Y" }}</td>
+            <td>{{ b.RETURN_DATE|date:"d M Y"|default:"-" }}</td>
+            <td>
+                {% if b.STATUS == 'ACTIVE' %}
+                    <span class="badge badge-active">ACTIVE</span>
+                {% elif b.STATUS == 'OVERDUE' %}
+                    <span class="badge badge-overdue">OVERDUE</span>
+                {% else %}
+                    <span class="badge badge-returned">RETURNED</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if b.DAYS_OVERDUE > 0 %}
+                    <span style="color:#e74c3c; font-weight:600;">{{ b.DAYS_OVERDUE }} days</span>
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center; color:#888; padding:30px;">
+            No borrowings found.
+        </td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,12 @@
+lmsdb_high = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.ap-mumbai-1.oraclecloud.com))(connect_data=(service_name=ga6844ffed952aa_lmsdb_high.adb.oraclecloud.com))(security=(ssl_server_dn_match=yes)))
+
+lmsdb_medium = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.ap-mumbai-1.oraclecloud.com))(connect_data=(service_name=ga6844ffed952aa_lmsdb_medium.adb.oraclecloud.com))(security=(ssl_server_dn_match=yes)))
+
+lmsdb_low = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.ap-mumbai-1.oraclecloud.com))(connect_data=(service_name=ga6844ffed952aa_lmsdb_low.adb.oraclecloud.com))(security=(ssl_server_dn_match=yes)))
+
+lmsdb_tp = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.ap-mumbai-1.oraclecloud.com))(connect_data=(service_name=ga6844ffed952aa_lmsdb_tp.adb.oraclecloud.com))(security=(ssl_server_dn_match=yes)))
+
+lmsdb_tpurgent = (description= (retry_count=20)(retry_delay=3)(address=(protocol=tcps)(port=1522)(host=adb.ap-mumbai-1.oraclecloud.com))(connect_data=(service_name=ga6844ffed952aa_lmsdb_tpurgent.adb.oraclecloud.com))(security=(ssl_server_dn_match=yes)))
+
+
+

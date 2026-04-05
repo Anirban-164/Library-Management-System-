@@ -1,0 +1,2 @@
+WALLET_LOCATION = (SOURCE = (METHOD = file) (METHOD_DATA = (DIRECTORY = "C:\Users\LENOVO\OneDrive - BUET\Project 2-1\Django\demo\library_management\wallet")))
+SSL_SERVER_DN_MATCH=yes~

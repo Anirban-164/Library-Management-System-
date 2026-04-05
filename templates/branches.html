@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Branches - Library{% endblock %}
+{% block content %}
+<h1>Branches</h1>
+<p class="count">Total: {{ branches|length }} branches</p>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Address</th>
+            <th>Phone</th>
+            <th>Email</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for branch in branches %}
+        <tr>
+            <td>{{ branch.BRANCH_ID }}</td>
+            <td>{{ branch.NAME }}</td>
+            <td>{{ branch.ADDRESS|default:"-" }}</td>
+            <td>{{ branch.PHONE|default:"-" }}</td>
+            <td>{{ branch.EMAIL|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No branches found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

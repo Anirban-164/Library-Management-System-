@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Authors - Library{% endblock %}
+{% block content %}
+<h1>Authors</h1>
+
+{% if error %}
+<p style="color: #c0392b; padding: 10px; background: #fee; border-radius: 4px;">{{ error }}</p>
+{% endif %}
+{% if message %}
+<p style="color: rgb(21, 195, 21); padding: 10px; background: #e8f5e9; border-radius: 4px;">{{ message }}</p>
+{% endif %}
+
+{% if user_role == 'ADMIN' or user_role == 'LIBRARIAN' %}
+<div style="margin-bottom: 15px;">
+    <a href="{% url 'add_author' %}" style="padding: 10px 20px; background: #2980b9; color: white; text-decoration: none; border-radius: 4px;">
+        + Add Author
+    </a>
+</div>
+{% endif %}
+
+<p class="count">Total: {{ authors|length }} authors</p>
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for author in authors %}
+        <tr>
+            <td>{{ author.AUTHOR_ID }}</td>
+            <td>{{ author.FULL_NAME }}</td>
+            <td>{{ author.EMAIL|default:"-" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No authors found.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

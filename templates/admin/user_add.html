@@ -1,0 +1,52 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Add User{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Add New User</h1>
+    <div class="topbar-actions">
+        <a href="/admin/users/" class="secondary">← Back to Users</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" style="max-width: 500px;">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" name="full_name" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Email *</label>
+                <input type="email" name="email" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Password *</label>
+                <input type="password" name="password" class="form-control" required minlength="4">
+            </div>
+            
+            <div class="form-group">
+                <label>Role *</label>
+                <select name="role" class="form-control" required>
+                    {% for role in roles %}
+                    <option value="{{ role.ROLE_ID }}">{{ role.ROLE_NAME }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="is_active" value="1" checked>
+                    Active
+                </label>
+            </div>
+            
+            <button type="submit" class="btn btn-success">Add User</button>
+            <a href="/admin/users/" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

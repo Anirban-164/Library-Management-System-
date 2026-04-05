@@ -1,0 +1,77 @@
+{% extends 'librarian/base_librarian.html' %}
+{% block title %}Settle Fine{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Settle Fine #{{ fine.FINE_ID }}</h1>
+    <div class="topbar-actions">
+        <!-- Will go back to borrowings if they don't have a fines list view, but a fines list view is better -->
+        <a href="/librarian/borrowings/" class="secondary">← Back to Borrowings</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Fine Details</h3>
+    </div>
+    <div class="card-body">
+        <table style="max-width: 400px;">
+            <tr><th>Member:</th><td>{{ fine.MEMBER_NAME }} ({{ fine.CARD_NUMBER }})</td></tr>
+            <tr><th>Total Fine:</th><td><strong>৳{{ fine.AMOUNT }}</strong></td></tr>
+            <tr><th>Amount Unpaid:</th><td style="color: #e74c3c;"><strong>৳{{ fine.AMOUNT_UNPAID }}</strong></td></tr>
+            <tr><th>Overdue Days:</th><td>{{ fine.OVERDUE_DAYS }} days</td></tr>
+            <tr><th>Status:</th>
+                <td>
+                    {% if fine.SETTLED == 1 %}
+                        <span class="badge badge-success">Settled</span>
+                    {% else %}
+                        <span class="badge badge-danger">Unpaid</span>
+                    {% endif %}
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+{% if fine.SETTLED == 0 %}
+<div class="card">
+    <div class="card-header">
+        <h3>Record Payment</h3>
+    </div>
+    <div class="card-body">
+        {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+        <form method="POST" style="max-width: 400px;">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Amount to Pay *</label>
+                <!-- Default to the unpaid amount, rather than the original total -->
+                <input type="number" name="amount" class="form-control" 
+                       value="{{ fine.AMOUNT_UNPAID }}" step="0.01" max="{{ fine.AMOUNT_UNPAID }}" min="1" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Payment Method *</label>
+                <select name="method" class="form-control" required>
+                    <option value="CASH">Cash</option>
+                    <option value="CARD">Card</option>
+                    <option value="BKASH">bKash</option>
+                    <option value="NAGAD">Nagad</option>
+                    <option value="ROCKET">Rocket</option>
+                    <option value="OTHER">Other</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Note</label>
+                <textarea name="note" class="form-control" rows="2" placeholder="Optional details..."></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-success">Record Payment</button>
+            <a href="/librarian/borrowings/" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

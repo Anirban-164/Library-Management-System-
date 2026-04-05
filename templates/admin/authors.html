@@ -1,0 +1,64 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Authors{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Author Management</h1>
+</div>
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h3>Add New Author</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" style="display: flex; gap: 15px; align-items: end;">
+            {% csrf_token %}
+            <div class="form-group" style="margin: 0; flex: 1; max-width: 300px;">
+                <label>Full Name *</label>
+                <input type="text" name="full_name" class="form-control" required>
+            </div>
+            <div class="form-group" style="margin: 0; flex: 1; max-width: 300px;">
+                <label>Email</label>
+                <input type="email" name="email" class="form-control">
+            </div>
+            <button type="submit" class="btn btn-success">Add Author</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>All Authors ({{ authors|length }})</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Books</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in authors %}
+                <tr>
+                    <td>{{ a.AUTHOR_ID }}</td>
+                    <td><strong>{{ a.FULL_NAME }}</strong></td>
+                    <td>{{ a.EMAIL|default:"-" }}</td>
+                    <td><span class="badge badge-info">{{ a.BOOK_COUNT }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">No authors found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

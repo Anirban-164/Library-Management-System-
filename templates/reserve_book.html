@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+{% block title %}Reserve Book - Library{% endblock %}
+{% block content %}
+<style>
+    .reserve-container {
+        max-width: 750px;
+        margin: 0 auto;
+    }
+    .book-detail-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        margin-bottom: 24px;
+        overflow: hidden;
+    }
+    .book-hero {
+        display: flex;
+        gap: 28px;
+        padding: 28px;
+        align-items: flex-start;
+    }
+    .book-cover-wrap {
+        flex-shrink: 0;
+        width: 160px;
+    }
+    .book-cover-wrap img {
+        width: 100%;
+        border-radius: 8px;
+        box-shadow: 0 4px 16px rgba(0,0,0,.2);
+        display: block;
+    }
+    .book-cover-placeholder {
+        width: 160px;
+        height: 230px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 16px rgba(0,0,0,.2);
+    }
+    .book-cover-placeholder span {
+        font-size: 3.5rem;
+        opacity: .5;
+    }
+    .book-details {
+        flex: 1;
+        min-width: 0;
+    }
+    .book-details h2 {
+        color: #2c3e50;
+        margin: 0 0 4px 0;
+        font-size: 1.5rem;
+        line-height: 1.3;
+    }
+    .book-subtitle {
+        color: #95a5a6;
+        font-style: italic;
+        font-size: .95rem;
+        margin-bottom: 14px;
+    }
+    .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 20px;
+        margin-bottom: 14px;
+    }
+    .detail-item {
+        font-size: .88rem;
+        color: #555;
+    }
+    .detail-item strong {
+        color: #333;
+        font-weight: 600;
+    }
+    .detail-item .label-icon {
+        margin-right: 4px;
+    }
+    .isbn-tag {
+        display: inline-block;
+        background: #f0f0f0;
+        color: #444;
+        padding: 3px 10px;
+        border-radius: 4px;
+        font-size: .8rem;
+        font-family: 'Courier New', monospace;
+        letter-spacing: .5px;
+    }
+    .genre-tag {
+        display: inline-block;
+        background: #eaf2f8;
+        color: #2980b9;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: .78rem;
+        font-weight: 600;
+    }
+    .avail-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: .85rem;
+        font-weight: 700;
+        margin-top: 4px;
+    }
+    .avail-badge.yes { background: #d4edda; color: #155724; }
+    .avail-badge.no { background: #f8d7da; color: #721c24; }
+    .book-description {
+        padding: 0 28px 24px 28px;
+        border-top: 1px solid #f0f0f0;
+        margin-top: 0;
+    }
+    .book-description h4 {
+        font-size: .85rem;
+        color: #888;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin: 16px 0 8px 0;
+    }
+    .book-description p {
+        color: #555;
+        font-size: .9rem;
+        line-height: 1.6;
+        margin: 0;
+    }
+    .reserve-form {
+        background: white;
+        padding: 28px;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    .reserve-form h3 {
+        margin: 0 0 18px 0;
+        color: #2c3e50;
+        font-size: 1.1rem;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #333;
+    }
+    .form-group select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        font-size: 14px;
+        background: #fafafa;
+    }
+    .form-group select:focus {
+        border-color: #3498db;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(52,152,219,.15);
+    }
+    .btn-reserve {
+        padding: 12px 30px;
+        background: linear-gradient(135deg, #27ae60, #2ecc71);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform .15s, box-shadow .15s;
+    }
+    .btn-reserve:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(39,174,96,.3);
+    }
+    .btn-back {
+        padding: 10px 20px;
+        background: #6c757d;
+        color: white;
+        text-decoration: none;
+        border-radius: 6px;
+        margin-left: 10px;
+        font-size: 14px;
+    }
+    .btn-back:hover { background: #5a6268; }
+    .alert-danger {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+        padding: 12px 20px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="reserve-container">
+    <h1 style="margin-bottom: 20px;">📖 Reserve a Book</h1>
+
+    {% if error %}
+    <div class="alert-danger">{{ error }}</div>
+    {% endif %}
+
+    <div class="book-detail-card">
+        <div class="book-hero">
+            <!-- Cover Image -->
+            <div class="book-cover-wrap">
+                {% if book.COVER_PAGE %}
+                    <img src="{{ book.COVER_PAGE }}" alt="{{ book.TITLE }}">
+                {% else %}
+                    <div class="book-cover-placeholder"><span>📖</span></div>
+                {% endif %}
+            </div>
+
+            <!-- Book Details -->
+            <div class="book-details">
+                <h2>{{ book.TITLE }}</h2>
+                {% if book.SUBTITLE %}
+                <div class="book-subtitle">{{ book.SUBTITLE }}</div>
+                {% endif %}
+
+                <div class="detail-grid">
+                    {% if book.AUTHORS %}
+                    <div class="detail-item">
+                        <span class="label-icon">✍️</span>
+                        <strong>Author{{ book.AUTHORS|length|pluralize }}:</strong> {{ book.AUTHORS }}
+                    </div>
+                    {% endif %}
+
+                    {% if book.PUBLISHER_NAME %}
+                    <div class="detail-item">
+                        <span class="label-icon">🏢</span>
+                        <strong>Publisher:</strong> {{ book.PUBLISHER_NAME }}
+                    </div>
+                    {% endif %}
+
+                    {% if book.PUBLISH_YEAR %}
+                    <div class="detail-item">
+                        <span class="label-icon">📅</span>
+                        <strong>Year:</strong> {{ book.PUBLISH_YEAR }}
+                    </div>
+                    {% endif %}
+
+                    {% if book.PAGES %}
+                    <div class="detail-item">
+                        <span class="label-icon">📄</span>
+                        <strong>Pages:</strong> {{ book.PAGES }}
+                    </div>
+                    {% endif %}
+
+                    {% if book.LANGUAGE_CODE %}
+                    <div class="detail-item">
+                        <span class="label-icon">🌐</span>
+                        <strong>Language:</strong> {{ book.LANGUAGE_CODE }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;">
+                    {% if book.GENRE_NAME %}
+                    <span class="genre-tag">{{ book.GENRE_NAME }}</span>
+                    {% endif %}
+
+                    {% if book.ISBN13 %}
+                    <span class="isbn-tag">ISBN {{ book.ISBN13 }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="avail-badge {% if book.AVAILABLE_COPIES > 0 %}yes{% else %}no{% endif %}">
+                    {% if book.AVAILABLE_COPIES > 0 %}
+                        ✅ {{ book.AVAILABLE_COPIES }} of {{ book.TOTAL_COPIES }} copies available
+                    {% else %}
+                        ❌ No copies currently available ({{ book.TOTAL_COPIES }} total)
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if book.DESCRIPTION %}
+        <div class="book-description">
+            <h4>📝 Description</h4>
+            <p>{{ book.DESCRIPTION }}</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="reserve-form">
+        <h3>📌 Confirm Your Reservation</h3>
+        <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="branch_id">Preferred Branch (optional):</label>
+                <select name="branch_id" id="branch_id">
+                    <option value="">Any branch</option>
+                    {% for branch in branches %}
+                    <option value="{{ branch.BRANCH_ID }}">
+                        {{ branch.BRANCH_NAME }} ({{ branch.AVAILABLE_COPIES }} available)
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <button type="submit" class="btn-reserve">✅ Confirm Reservation</button>
+                <a href="/books/" class="btn-back">← Back to Books</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

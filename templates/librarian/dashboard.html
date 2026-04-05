@@ -1,0 +1,102 @@
+{% extends 'librarian/base_librarian.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Librarian Dashboard</h1>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card primary">
+        <h4>Active Members</h4>
+        <div class="value">{{ stats.ACTIVE_MEMBERS|default:"0" }}</div>
+    </div>
+    <div class="stat-card success">
+        <h4>Active Borrowings</h4>
+        <div class="value">{{ stats.ACTIVE_BORROWINGS|default:"0" }}</div>
+    </div>
+    <div class="stat-card danger">
+        <h4>Overdue Books</h4>
+        <div class="value">{{ stats.OVERDUE_BOOKS|default:"0" }}</div>
+    </div>
+    <div class="stat-card warning">
+        <h4>Active Reservations</h4>
+        <div class="value">{{ stats.ACTIVE_RESERVATIONS|default:"0" }}</div>
+    </div>
+    <div class="stat-card primary">
+        <h4>Pending Applications</h4>
+        <div class="value">{{ stats.PENDING_APPLICATIONS|default:"0" }}</div>
+    </div>
+    <div class="stat-card danger">
+        <h4>Unpaid Fines</h4>
+        <div class="value">&#2547;{{ stats.UNPAID_FINES|default:"0" }}</div>
+    </div>
+    <div class="stat-card success">
+        <h4>Total Books</h4>
+        <div class="value">{{ stats.TOTAL_BOOKS|default:"0" }}</div>
+    </div>
+    <div class="stat-card primary">
+        <h4>Available Copies</h4>
+        <div class="value">{{ stats.AVAILABLE_COPIES|default:"0" }}</div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <div class="card">
+        <div class="card-header">
+            <h3>Active Borrowings</h3>
+            <a href="/librarian/borrowings/" class="btn btn-sm btn-primary">View All</a>
+        </div>
+        <div class="card-body">
+            {% if recent_borrowings %}
+            <table>
+                <tr><th>Member</th><th>Book</th><th>Status</th></tr>
+                {% for b in recent_borrowings %}
+                <tr>
+                    <td>{{ b.MEMBER_NAME }}</td>
+                    <td>{{ b.BOOK_TITLE|truncatechars:30 }}</td>
+                    <td>
+                        {% if b.STATUS == 'OVERDUE' %}
+                            <span class="badge badge-danger">OVERDUE</span>
+                        {% else %}
+                            <span class="badge badge-success">ACTIVE</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p style="color: #888;">No active borrowings</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>Active Reservations</h3>
+            <a href="/librarian/reservations/" class="btn btn-sm btn-primary">View All</a>
+        </div>
+        <div class="card-body">
+            {% if pending_reservations %}
+            <table>
+                <tr><th>Member</th><th>Book</th><th>Available</th></tr>
+                {% for r in pending_reservations %}
+                <tr>
+                    <td>{{ r.MEMBER_NAME }}</td>
+                    <td>{{ r.BOOK_TITLE|truncatechars:30 }}</td>
+                    <td>
+                        {% if r.AVAILABLE_COPIES > 0 %}
+                            <span class="badge badge-success">{{ r.AVAILABLE_COPIES }} copies</span>
+                        {% else %}
+                            <span class="badge badge-danger">None</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+            {% else %}
+            <p style="color: #888;">No active reservations</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

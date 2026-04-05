@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+{% block title %}Apply for Membership - Library{% endblock %}
+{% block content %}
+<div class="membership-container">
+    <h1>Apply for Library Membership</h1>
+    {% if error %}
+    <p class="error-msg">{{ error }}</p>
+    {% endif %}
+    
+    {% if rejected_app %}
+    <div class="rejected-notice">
+        <h3>⚠️ Previous Application Rejected</h3>
+        <p><strong>Reason:</strong> {{ rejected_app.REJECTION_REASON|default:"No reason provided" }}</p>
+        <p><strong>Date:</strong> {{ rejected_app.REVIEWED_AT|date:"d M Y" }}</p>
+        <p>You can submit a new application below.</p>
+    </div>
+    {% endif %}
+    
+    <div class="membership-info">
+        <h2>Choose Your Membership Type</h2>
+        <div class="types-grid">
+            {% for type in membership_types %}
+            <div class="type-card {% if type.TYPE_NAME == 'GENERAL' %}recommended{% endif %}">
+                {% if type.TYPE_NAME == 'GENERAL' %}<span class="badge">Recommended</span>{% endif %}
+                <h3>{{ type.TYPE_NAME }}</h3>
+                <div class="price">৳{{ type.MEMBERSHIP_FEE }}<span>/year</span></div>
+                <ul>
+                    <li>📚 Borrow up to <strong>{{ type.MAX_ACTIVE_BORROWINGS }}</strong> books</li>
+                    <li>📅 Loan period: <strong>{{ type.LOAN_PERIOD_DAYS }}</strong> days</li>
+                    <li>⏰ Grace period: <strong>{{ type.GRACE_DAYS }}</strong> days</li>
+                    <li>💰 Fine: ৳{{ type.FINE_PER_DAY }}/day</li>
+                    {% if type.DISCOUNT_RATE > 0 %}
+                    <li>🏷️ <strong>{{ type.DISCOUNT_RATE }}%</strong> discount</li>
+                    {% endif %}
+                </ul>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <form method="POST" class="membership-form">
+        {% csrf_token %}
+        <h2>Application Form</h2>
+        
+        <div class="form-group">
+            <label for="membership_type">Membership Type *</label>
+            <select name="membership_type" id="membership_type" required>
+                {% for type in membership_types %}
+                <option value="{{ type.TYPE_ID }}" {% if type.TYPE_NAME == 'GENERAL' %}selected{% endif %}>
+                    {{ type.TYPE_NAME }} - ৳{{ type.MEMBERSHIP_FEE }}/year
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div class="form-group">
+            <label for="phone">Phone Number *</label>
+            <input type="tel" name="phone" id="phone" required 
+                   placeholder="e.g., 01712345678" pattern="01[0-9]{9}">
+            <small>Format: 01XXXXXXXXX (11 digits)</small>
+        </div>
+        
+        <div class="form-group">
+            <label for="address">Address *</label>
+            <textarea name="address" id="address" rows="3" required
+                      placeholder="Enter your full address"></textarea>
+        </div>
+        
+        <div class="form-note">
+            <p>📋 <strong>Note:</strong> Your application will be reviewed by a librarian. 
+            You will be notified once it is approved or rejected.</p>
+        </div>
+        
+        <button type="submit" class="btn-submit">Submit Application</button>
+        <a href="/dashboard/" class="btn-cancel">Cancel</a>
+    </form>
+</div>
+
+<style>
+    .membership-container {
+        max-width: 900px;
+        margin: 20px auto;
+    }
+    .membership-container h1 {
+        text-align: center;
+        color: #2c3e50;
+        margin-bottom: 30px;
+    }
+    
+    .rejected-notice {
+        background: #fff3cd;
+        border: 1px solid #ffc107;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 25px;
+    }
+    .rejected-notice h3 {
+        color: #856404;
+        margin-bottom: 10px;
+    }
+    .rejected-notice p {
+        color: #856404;
+        margin: 5px 0;
+    }
+    
+    .membership-info {
+        background: white;
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    .membership-info h2 {
+        margin-bottom: 20px;
+        color: #2c3e50;
+    }
+    
+    .types-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+    .type-card {
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        position: relative;
+        transition: all 0.3s;
+    }
+    .type-card:hover {
+        border-color: #3498db;
+        transform: translateY(-3px);
+    }
+    .type-card.recommended {
+        border-color: #27ae60;
+        background: #f0fff4;
+    }
+    .type-card .badge {
+        position: absolute;
+        top: -10px;
+        right: 10px;
+        background: #27ae60;
+        color: white;
+        padding: 4px 10px;
+        border-radius: 12px;
+        font-size: 11px;
+    }
+    .type-card h3 {
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+    .type-card .price {
+        font-size: 28px;
+        font-weight: bold;
+        color: #3498db;
+        margin-bottom: 15px;
+    }
+    .type-card .price span {
+        font-size: 14px;
+        color: #666;
+    }
+    .type-card ul {
+        list-style: none;
+        text-align: left;
+        padding: 0;
+    }
+    .type-card li {
+        padding: 6px 0;
+        font-size: 13px;
+        border-bottom: 1px solid #eee;
+    }
+    .type-card li:last-child {
+        border-bottom: none;
+    }
+    
+    .membership-form {
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .membership-form h2 {
+        margin-bottom: 25px;
+        color: #2c3e50;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #333;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+        font-family: inherit;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+    }
+    .form-group small {
+        color: #666;
+        font-size: 12px;
+    }
+    
+    .form-note {
+        background: #e8f4fd;
+        border: 1px solid #3498db;
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+    }
+    .form-note p {
+        margin: 0;
+        color: #2980b9;
+    }
+    
+    .btn-submit {
+        padding: 14px 30px;
+        background: #27ae60;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+    .btn-submit:hover {
+        background: #2ecc71;
+    }
+    .btn-cancel {
+        padding: 14px 30px;
+        background: #95a5a6;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        font-size: 16px;
+        text-decoration: none;
+        margin-left: 10px;
+    }
+    .btn-cancel:hover {
+        background: #7f8c8d;
+    }
+    
+    .error-msg {
+        background: #fee;
+        color: #c0392b;
+        padding: 12px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        text-align: center;
+    }
+</style>
+{% endblock %}

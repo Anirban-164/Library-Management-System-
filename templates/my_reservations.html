@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}My Reservations - Library{% endblock %}
+{% block content %}
+<style>
+    .alert-success {
+        background: #d4edda; color: #155724; border: 1px solid #c3e6cb;
+        padding: 12px 20px; border-radius: 4px; margin-bottom: 20px;
+    }
+    .alert-danger {
+        background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;
+        padding: 12px 20px; border-radius: 4px; margin-bottom: 20px;
+    }
+    .badge {
+        padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;
+    }
+    .badge-active { background: #d1ecf1; color: #0c5460; }
+    .badge-accepted { background: #cce5ff; color: #004085; }
+    .badge-fulfilled { background: #d4edda; color: #155724; }
+    .badge-cancelled { background: #f8d7da; color: #721c24; }
+    .btn-cancel {
+        padding: 4px 10px; background: #e74c3c; color: white;
+        text-decoration: none; border-radius: 4px; font-size: 12px;
+    }
+    .btn-cancel:hover { background: #c0392b; }
+    .btn-reserve {
+        padding: 8px 16px; background: #3498db; color: white;
+        text-decoration: none; border-radius: 4px; font-weight: 600;
+    }
+</style>
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <h1>My Reservations</h1>
+    <a href="/books/" class="btn-reserve">Reserve a Book</a>
+</div>
+
+{% if message %}
+<div class="alert-success">{{ message }}</div>
+{% endif %}
+
+{% if error %}
+<div class="alert-danger">{{ error }}</div>
+{% endif %}
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th></th>
+            <th>Book</th>
+            <th>Branch</th>
+            <th>Reserved On</th>
+            <th>Available</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in reservations %}
+        <tr>
+            <td>{{ r.RESERVATION_ID }}</td>
+            <td>
+                {% if r.COVER_PAGE %}
+                <img src="{{ r.COVER_PAGE }}" alt="" style="width:36px; height:50px; object-fit:cover; border-radius:4px; box-shadow: 0 1px 3px rgba(0,0,0,.12);">
+                {% else %}
+                <span style="display:inline-block; width:36px; height:50px; background:linear-gradient(135deg,#667eea,#764ba2); border-radius:4px; text-align:center; line-height:50px; font-size:14px;">📖</span>
+                {% endif %}
+            </td>
+            <td><strong>{{ r.BOOK_TITLE }}</strong></td>
+            <td>{{ r.BRANCH_NAME|default:"Any" }}</td>
+            <td>{{ r.RESERVE_DATE }}</td>
+            <td>
+                {% if r.AVAILABLE_COPIES > 0 %}
+                    <span style="color:#27ae60; font-weight:600;">{{ r.AVAILABLE_COPIES }}</span>
+                {% else %}
+                    <span style="color:#e74c3c;">0</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if r.STATUS == 'ACTIVE' %}
+                    <span class="badge badge-active">ACTIVE</span>
+                {% elif r.STATUS == 'ACCEPTED' %}
+                    <span class="badge badge-accepted">ACCEPTED</span>
+                {% elif r.STATUS == 'FULFILLED' %}
+                    <span class="badge badge-fulfilled">FULFILLED</span>
+                {% else %}
+                    <span class="badge badge-cancelled">{{ r.STATUS }}</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if r.STATUS == 'ACTIVE' %}
+                    <a href="/cancel-reservation/{{ r.RESERVATION_ID }}/" class="btn-cancel"
+                       onclick="return confirm('Cancel this reservation?');">Cancel</a>
+                {% elif r.STATUS == 'ACCEPTED' %}
+                    <span style="color:#004085; font-size:12px; font-weight:600;">📦 Ready for pickup</span>
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center; color:#888; padding:30px;">
+            No reservations found. <a href="/books/">Browse books</a> to make a reservation.
+        </td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

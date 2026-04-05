@@ -1,0 +1,194 @@
+{% extends 'librarian/base_librarian.html' %}
+{% block title %}{{ book.TITLE }}{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>{{ book.TITLE|truncatechars:60 }}</h1>
+    <div class="topbar-actions">
+        <a href="/librarian/books/" class="secondary">← Back to Books</a>
+    </div>
+</div>
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<!-- Book Info -->
+<div class="card">
+    <div class="card-header">
+        <h3>&#128214; Book Information</h3>
+    </div>
+    <div class="card-body">
+        <div style="display: flex; gap: 24px; align-items: flex-start;">
+            <!-- Cover Image -->
+            <div style="flex-shrink: 0;">
+                {% if book.COVER_PAGE %}
+                <img src="{{ book.COVER_PAGE }}" alt="{{ book.TITLE }}"
+                    style="width: 140px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.18);">
+                {% else %}
+                <div
+                    style="width: 140px; height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,.18);">
+                    <span style="font-size: 3rem; opacity: .6;">📖</span>
+                </div>
+                {% endif %}
+            </div>
+            <!-- Book Details -->
+            <div style="flex: 1;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div>
+                        <p><strong>Title:</strong> {{ book.TITLE }}</p>
+                        {% if book.SUBTITLE %}<p><strong>Subtitle:</strong> {{ book.SUBTITLE }}</p>{% endif %}
+                        <p><strong>ISBN:</strong>
+                            {% if book.ISBN13 %}
+                            <code
+                                style="background: #f0f0f0; padding: 2px 8px; border-radius: 4px; font-size: .9rem;">{{ book.ISBN13 }}</code>
+                            {% else %}N/A{% endif %}
+                        </p>
+                        <p><strong>Genre:</strong> {{ book.GENRE_NAME|default:"N/A" }}</p>
+                        <p><strong>Publisher:</strong> {{ book.PUBLISHER_NAME|default:"N/A" }}</p>
+                    </div>
+                    <div>
+                        <p><strong>Year:</strong> {{ book.PUBLISH_YEAR|default:"N/A" }}</p>
+                        <p><strong>Pages:</strong> {{ book.PAGES|default:"N/A" }}</p>
+                        <p><strong>Authors:</strong>
+                            {% for a in authors %}{{ a }}{% if not forloop.last %}, {% endif %}{% empty %}N/A{% endfor %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% if book.DESCRIPTION %}
+        <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+            <strong>Description:</strong>
+            <p style="color: #555; margin-top: 5px;">{{ book.DESCRIPTION }}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Add Copy Form -->
+<div class="card" style="border-left: 4px solid #27ae60;">
+    <div class="card-header">
+        <h3>&#10133; Add Copy to {{ branch_name }}</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="/librarian/books/{{ book.BOOK_ID }}/add-copy/"
+            style="display: flex; gap: 15px; align-items: end; flex-wrap: wrap;">
+            {% csrf_token %}
+            <div class="form-group" style="margin: 0; flex: 1; min-width: 200px;">
+                <label>Shelf *</label>
+                <select name="shelf_id" class="form-control" required id="shelfSelect">
+                    <option value="">Select a shelf</option>
+                    {% for s in shelves %}
+                    <option value="{{ s.SHELF_ID }}">
+                        Shelf {{ s.CODE }}{% if s.LOCATION_NOTE %} - {{ s.LOCATION_NOTE }}{% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+                {% if not shelves %}
+                <small style="color: #dc3545; display: block; margin-top: 6px;">
+                    No shelves found for your branch. Please ask admin to create shelves first.
+                </small>
+                {% endif %}
+            </div>
+            <div class="form-group" style="margin: 0; min-width: 150px;">
+                <label>Condition</label>
+                <select name="condition" class="form-control">
+                    <option value="NEW">New</option>
+                    <option value="GOOD">Good</option>
+                    <option value="FAIR">Fair</option>
+                    <option value="POOR">Poor</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-success" style="height: 40px;">Add Copy</button>
+        </form>
+    </div>
+</div>
+
+<!-- Branch Copies -->
+<div class="card" style="border-left: 4px solid #3498db;">
+    <div class="card-header">
+        <h3>&#127970; Copies at {{ branch_name }} ({{ branch_copies|length }})</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Copy ID</th>
+                    <th>Shelf</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Condition</th>
+                    <th>Notes</th>
+                    <th>Acquired</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in branch_copies %}
+                <tr>
+                    <td>#{{ c.COPY_ID }}</td>
+                    <td><strong>{{ c.SHELF_CODE }}</strong></td>
+                    <td>{{ c.SHELF_LOCATION|default:"-" }}</td>
+                    <td>
+                        {% if c.STATUS == 'AVAILABLE' %}
+                        <span class="badge badge-success">Available</span>
+                        {% elif c.STATUS == 'BORROWED' %}
+                        <span class="badge badge-warning">Borrowed</span>
+                        {% elif c.STATUS == 'RESERVED' %}
+                        <span class="badge badge-info">Reserved</span>
+                        {% else %}
+                        <span class="badge badge-danger">{{ c.STATUS }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ c.CONDITION }}</td>
+                    <td>{{ c.CONDITION_NOTES|default:"-" }}</td>
+                    <td>{{ c.ACQUISITION_DATE|date:"d M Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center; color: #888; padding: 20px;">No copies at your branch
+                        yet. Use the form above to add one.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Other Branches Summary -->
+{% if other_branches %}
+<div class="card">
+    <div class="card-header">
+        <h3>&#127760; Other Branches</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Branch</th>
+                    <th>Total Copies</th>
+                    <th>Available</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ob in other_branches %}
+                <tr>
+                    <td>{{ ob.BRANCH_NAME }}</td>
+                    <td>{{ ob.TOTAL_COPIES }}</td>
+                    <td>
+                        {% if ob.AVAILABLE_COPIES > 0 %}
+                        <span class="badge badge-success">{{ ob.AVAILABLE_COPIES }} available</span>
+                        {% else %}
+                        <span class="badge badge-danger">None available</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,510 @@
+{% extends 'base.html' %}
+{% block title %}Books - Library{% endblock %}
+{% block content %}
+<style>
+    /* ==================== SEARCH & FILTER BAR ==================== */
+    .filter-panel {
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 4px 20px rgba(0,0,0,.06);
+        padding: 24px 28px;
+        margin-bottom: 28px;
+        border: 1px solid rgba(0,0,0,.04);
+    }
+    .filter-panel form {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .search-row {
+        display: flex;
+        gap: 12px;
+        align-items: stretch;
+    }
+    .search-input-wrap {
+        flex: 1;
+        position: relative;
+    }
+    .search-input-wrap .search-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.1rem;
+        color: #95a5a6;
+        pointer-events: none;
+    }
+    .search-input-wrap input {
+        width: 100%;
+        padding: 12px 16px 12px 42px;
+        border: 2px solid #e8ecf1;
+        border-radius: 10px;
+        font-size: .95rem;
+        color: #2c3e50;
+        background: #fafbfc;
+        transition: border-color .25s, box-shadow .25s, background .25s;
+    }
+    .search-input-wrap input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102,126,234,.12);
+        background: #fff;
+    }
+    .search-input-wrap input::placeholder {
+        color: #b0b8c4;
+    }
+    .filter-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .filter-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .filter-group label {
+        font-size: .78rem;
+        font-weight: 600;
+        color: #7f8c8d;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        white-space: nowrap;
+    }
+    .filter-group select {
+        padding: 9px 32px 9px 12px;
+        border: 2px solid #e8ecf1;
+        border-radius: 8px;
+        font-size: .88rem;
+        color: #2c3e50;
+        background: #fafbfc;
+        cursor: pointer;
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2395a5a6' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        background-size: 14px;
+        transition: border-color .25s, box-shadow .25s;
+    }
+    .filter-group select:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102,126,234,.12);
+    }
+    .filter-actions {
+        display: flex;
+        gap: 8px;
+        margin-left: auto;
+    }
+    .btn-search {
+        padding: 10px 22px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: .9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform .15s, box-shadow .2s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .btn-search:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(102,126,234,.35);
+    }
+    .btn-clear {
+        padding: 10px 18px;
+        background: #f0f2f5;
+        color: #555;
+        border: none;
+        border-radius: 10px;
+        font-size: .85rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        transition: background .2s;
+    }
+    .btn-clear:hover {
+        background: #e2e6ea;
+        color: #333;
+    }
+
+    /* Active filter chips */
+    .active-filters {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .filter-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        background: linear-gradient(135deg, #eef2ff, #e8e0f7);
+        color: #5b4a9e;
+        border-radius: 20px;
+        font-size: .78rem;
+        font-weight: 600;
+        animation: chipIn .3s ease-out;
+    }
+    @keyframes chipIn {
+        from { opacity: 0; transform: scale(.85); }
+        to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ==================== RESULTS HEADER ==================== */
+    .books-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+    .books-header h1 {
+        margin: 0;
+        color: #2c3e50;
+        font-size: 1.6rem;
+    }
+    .books-header .count {
+        color: #7f8c8d;
+        font-size: .9rem;
+        background: #f0f2f5;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-weight: 500;
+    }
+
+    /* ==================== BOOK GRID ==================== */
+    .books-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 20px;
+    }
+    .book-card {
+        background: #fff;
+        border-radius: 14px;
+        box-shadow: 0 2px 12px rgba(0,0,0,.06);
+        overflow: hidden;
+        display: flex;
+        flex-direction: row;
+        transition: transform .25s ease, box-shadow .25s ease;
+        border: 1px solid rgba(0,0,0,.04);
+    }
+    .book-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(0,0,0,.12);
+    }
+    .book-cover {
+        width: 115px;
+        min-height: 170px;
+        flex-shrink: 0;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        position: relative;
+    }
+    .book-cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .3s ease;
+    }
+    .book-card:hover .book-cover img {
+        transform: scale(1.05);
+    }
+    .book-cover .no-cover {
+        font-size: 2.4rem;
+        opacity: .45;
+        color: #fff;
+    }
+    .book-info {
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0;
+    }
+    .book-info h3 {
+        font-size: 1rem;
+        color: #2c3e50;
+        margin: 0 0 5px 0;
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .book-author {
+        font-size: .8rem;
+        color: #6c5ce7;
+        margin-bottom: 6px;
+        font-weight: 500;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .book-meta {
+        font-size: .78rem;
+        color: #7f8c8d;
+        margin-bottom: 2px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .book-isbn {
+        display: inline-block;
+        background: #f0f0f0;
+        color: #555;
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: .7rem;
+        font-family: 'Courier New', monospace;
+        letter-spacing: .3px;
+        margin-top: 4px;
+    }
+    .book-footer {
+        margin-top: auto;
+        padding-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+    }
+    .badge-genre {
+        background: #eaf2f8;
+        color: #2980b9;
+        padding: 3px 10px;
+        border-radius: 20px;
+        font-size: .72rem;
+        font-weight: 600;
+    }
+    .badge-avail {
+        font-size: .76rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+    }
+    .badge-avail.yes { color: #27ae60; }
+    .badge-avail.no { color: #e74c3c; }
+    .btn-reserve {
+        padding: 6px 14px;
+        background: linear-gradient(135deg, #27ae60, #2ecc71);
+        color: #fff;
+        text-decoration: none;
+        border-radius: 7px;
+        font-size: .78rem;
+        font-weight: 600;
+        transition: transform .15s, box-shadow .15s;
+        white-space: nowrap;
+    }
+    .btn-reserve:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(39,174,96,.3);
+    }
+
+    /* ==================== EMPTY STATE ==================== */
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 70px 20px;
+        color: #999;
+    }
+    .empty-state .empty-icon {
+        font-size: 3.5rem;
+        margin-bottom: 16px;
+        opacity: .5;
+    }
+    .empty-state h3 {
+        color: #666;
+        font-size: 1.15rem;
+        margin-bottom: 8px;
+    }
+    .empty-state p {
+        font-size: .9rem;
+        color: #999;
+        max-width: 360px;
+        margin: 0 auto;
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 768px) {
+        .search-row { flex-direction: column; }
+        .filter-row { flex-direction: column; align-items: stretch; }
+        .filter-actions { margin-left: 0; justify-content: stretch; }
+        .filter-actions .btn-search,
+        .filter-actions .btn-clear { flex: 1; justify-content: center; }
+        .books-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<!-- ==================== SEARCH & FILTER PANEL ==================== -->
+<div class="filter-panel">
+    <form method="get" action="{% url 'books' %}" id="bookFilterForm">
+        <div class="search-row">
+            <div class="search-input-wrap">
+                <span class="search-icon">🔍</span>
+                <input type="text"
+                       name="q"
+                       id="search-input"
+                       value="{{ search_query }}"
+                       placeholder="Search by title, author, publisher, or ISBN..."
+                       autocomplete="off">
+            </div>
+            <button type="submit" class="btn-search">
+                <span>🔎</span> Search
+            </button>
+        </div>
+
+        <div class="filter-row">
+            <div class="filter-group">
+                <label for="genre-filter">Genre</label>
+                <select name="genre" id="genre-filter">
+                    <option value="">All Genres</option>
+                    {% for g in genres %}
+                    <option value="{{ g.NAME }}" {% if genre_filter == g.NAME %}selected{% endif %}>
+                        {{ g.NAME }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="avail-filter">Availability</label>
+                <select name="availability" id="avail-filter">
+                    <option value="">All</option>
+                    <option value="available" {% if availability == 'available' %}selected{% endif %}>
+                        Available
+                    </option>
+                    <option value="unavailable" {% if availability == 'unavailable' %}selected{% endif %}>
+                        Unavailable
+                    </option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="sort-filter">Sort By</label>
+                <select name="sort" id="sort-filter">
+                    <option value="title" {% if sort_by == 'title' %}selected{% endif %}>
+                        Title (A–Z)
+                    </option>
+                    <option value="year_desc" {% if sort_by == 'year_desc' %}selected{% endif %}>
+                        Newest First
+                    </option>
+                    <option value="year_asc" {% if sort_by == 'year_asc' %}selected{% endif %}>
+                        Oldest First
+                    </option>
+                    <option value="copies" {% if sort_by == 'copies' %}selected{% endif %}>
+                        Most Available
+                    </option>
+                </select>
+            </div>
+
+            <div class="filter-actions">
+                {% if search_query or genre_filter or availability or sort_by != 'title' %}
+                <a href="{% url 'books' %}" class="btn-clear">✕ Clear Filters</a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if search_query or genre_filter or availability %}
+        <div class="active-filters">
+            {% if search_query %}
+            <span class="filter-chip">🔍 "{{ search_query }}"</span>
+            {% endif %}
+            {% if genre_filter %}
+            <span class="filter-chip">🏷️ {{ genre_filter }}</span>
+            {% endif %}
+            {% if availability == 'available' %}
+            <span class="filter-chip">✅ Available Only</span>
+            {% elif availability == 'unavailable' %}
+            <span class="filter-chip">❌ Unavailable Only</span>
+            {% endif %}
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+<!-- ==================== RESULTS HEADER ==================== -->
+<div class="books-header">
+    <h1>📚 Books</h1>
+    <span class="count">{{ books|length }} book{{ books|length|pluralize }} found</span>
+</div>
+
+<!-- ==================== BOOK GRID ==================== -->
+<div class="books-grid">
+    {% for book in books %}
+    <div class="book-card">
+        <div class="book-cover">
+            {% if book.COVER_PAGE %}
+                <img src="{{ book.COVER_PAGE }}" alt="{{ book.TITLE }}">
+            {% else %}
+                <span class="no-cover">📖</span>
+            {% endif %}
+        </div>
+        <div class="book-info">
+            <h3>{{ book.TITLE }}</h3>
+            {% if book.AUTHORS %}
+            <div class="book-author">✍️ {{ book.AUTHORS }}</div>
+            {% endif %}
+            {% if book.PUBLISHER_NAME %}<div class="book-meta">🏢 {{ book.PUBLISHER_NAME }}</div>{% endif %}
+            {% if book.PUBLISH_YEAR %}<div class="book-meta">📅 {{ book.PUBLISH_YEAR }}</div>{% endif %}
+            {% if book.ISBN13 %}<span class="book-isbn">ISBN {{ book.ISBN13 }}</span>{% endif %}
+            <div class="book-footer">
+                <div>
+                    <span class="badge-genre">{{ book.GENRE_NAME|default:"—" }}</span>
+                    {% if book.AVAILABLE_COPIES > 0 %}
+                        <span class="badge-avail yes">✓ {{ book.AVAILABLE_COPIES }} avail.</span>
+                    {% else %}
+                        <span class="badge-avail no">✗ Unavailable</span>
+                    {% endif %}
+                </div>
+                {% if is_member %}
+                <a href="/reserve/{{ book.BOOK_ID }}/" class="btn-reserve">Reserve</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>No books found</h3>
+        <p>
+            {% if search_query or genre_filter or availability %}
+                Try adjusting your search or filters to find what you're looking for.
+            {% else %}
+                The library catalog is currently empty.
+            {% endif %}
+        </p>
+        {% if search_query or genre_filter or availability %}
+        <a href="{% url 'books' %}" class="btn-clear" style="display:inline-flex; margin-top:16px;">
+            ✕ Clear All Filters
+        </a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+    // Auto-submit on filter change for instant feedback
+    document.getElementById('genre-filter').addEventListener('change', function() {
+        document.getElementById('bookFilterForm').submit();
+    });
+    document.getElementById('avail-filter').addEventListener('change', function() {
+        document.getElementById('bookFilterForm').submit();
+    });
+    document.getElementById('sort-filter').addEventListener('change', function() {
+        document.getElementById('bookFilterForm').submit();
+    });
+</script>
+{% endblock %}

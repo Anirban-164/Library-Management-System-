@@ -1,0 +1,44 @@
+{% extends 'librarian/base_librarian.html' %}
+{% block title %}Cancel Membership{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Cancel Membership</h1>
+    <div class="topbar-actions">
+        <a href="/librarian/members/" class="secondary">Back</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h3>Confirm Cancellation</h3></div>
+    <div class="card-body">
+        <table style="max-width: 500px;">
+            <tr><th style="width:150px;">Card Number</th><td>{{ member.CARD_NUMBER }}</td></tr>
+            <tr><th>Name</th><td>{{ member.FULL_NAME }}</td></tr>
+            <tr><th>Type</th><td>{{ member.TYPE_NAME }}</td></tr>
+            <tr><th>Expiry</th><td>{{ member.EXPIRY_DATE|date:"d M Y" }}</td></tr>
+        </table>
+
+        {% if active_borrowings > 0 %}
+        <div class="alert alert-danger" style="margin-top: 20px;">
+            This member has <strong>{{ active_borrowings }}</strong> unreturned book(s).
+            Membership cannot be cancelled until all books are returned.
+        </div>
+        <a href="/librarian/members/" class="btn btn-secondary" style="padding:10px 25px;">Go Back</a>
+        {% else %}
+        <div class="alert alert-danger" style="margin-top: 20px;">
+            <strong>Warning:</strong> This will deactivate the membership and change the user's role to NON-MEMBER.
+            Active reservations will remain but the user won't be able to borrow books.
+        </div>
+        <form method="post" style="margin-top: 15px; display: flex; gap: 10px;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger" style="padding:10px 25px;">
+                Confirm Cancellation
+            </button>
+            <a href="/librarian/members/" class="btn btn-secondary" style="padding:10px 25px;">
+                Go Back
+            </a>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

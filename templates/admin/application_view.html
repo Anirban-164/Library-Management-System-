@@ -1,0 +1,184 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Application #{{ application.APPLICATION_ID }}{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Application #{{ application.APPLICATION_ID }}</h1>
+    <div class="topbar-actions">
+        <a href="/admin/applications/" class="secondary">← Back to Applications</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Applicant Information</h3>
+        <span class="badge 
+            {% if application.STATUS == 'PENDING' %}badge-warning
+            {% elif application.STATUS == 'APPROVED' %}badge-success
+            {% else %}badge-danger{% endif %}">
+            {{ application.STATUS }}
+        </span>
+    </div>
+    <div class="card-body">
+        <div class="detail-grid">
+            <div class="detail-item">
+                <label>Full Name</label>
+                <span>{{ application.FULL_NAME }}</span>
+            </div>
+            <div class="detail-item">
+                <label>Email</label>
+                <span>{{ application.EMAIL }}</span>
+            </div>
+            <div class="detail-item">
+                <label>Phone</label>
+                <span>{{ application.PHONE }}</span>
+            </div>
+            <div class="detail-item">
+                <label>Address</label>
+                <span>{{ application.ADDRESS }}</span>
+            </div>
+            <div class="detail-item">
+                <label>User Since</label>
+                <span>{{ application.USER_CREATED|date:"d M Y" }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Membership Details</h3>
+    </div>
+    <div class="card-body">
+        <div class="detail-grid">
+            <div class="detail-item">
+                <label>Membership Type</label>
+                <span>{{ application.TYPE_NAME }}</span>
+            </div>
+            <div class="detail-item">
+                <label>Annual Fee</label>
+                <span>৳{{ application.MEMBERSHIP_FEE }}</span>
+            </div>
+            <div class="detail-item">
+                <label>Max Books</label>
+                <span>{{ application.MAX_ACTIVE_BORROWINGS }}</span>
+            </div>
+            <div class="detail-item">
+                <label>Loan Period</label>
+                <span>{{ application.LOAN_PERIOD_DAYS }} days</span>
+            </div>
+            <div class="detail-item">
+                <label>Fine per Day</label>
+                <span>৳{{ application.FINE_PER_DAY }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Application Timeline</h3>
+    </div>
+    <div class="card-body">
+        <div class="timeline">
+            <div class="timeline-item">
+                <div class="timeline-marker"></div>
+                <div class="timeline-content">
+                    <strong>Application Submitted</strong>
+                    <span>{{ application.APPLIED_AT|date:"d M Y, H:i" }}</span>
+                </div>
+            </div>
+            {% if application.REVIEWED_AT %}
+            <div class="timeline-item">
+                <div class="timeline-marker {% if application.STATUS == 'APPROVED' %}success{% else %}danger{% endif %}"></div>
+                <div class="timeline-content">
+                    <strong>{{ application.STATUS }} by {{ application.REVIEWER_NAME }}</strong>
+                    <span>{{ application.REVIEWED_AT|date:"d M Y, H:i" }}</span>
+                    {% if application.REJECTION_REASON %}
+                    <p class="reason">Reason: {{ application.REJECTION_REASON }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% if application.STATUS == 'PENDING' %}
+<div class="card">
+    <div class="card-header">
+        <h3>Actions</h3>
+    </div>
+    <div class="card-body">
+        <a href="/admin/applications/{{ application.APPLICATION_ID }}/approve/" 
+           class="btn btn-success"
+           onclick="return confirm('Are you sure you want to approve this application?')">
+            ✓ Approve Application
+        </a>
+        <a href="/admin/applications/{{ application.APPLICATION_ID }}/reject/" 
+           class="btn btn-danger">
+            ✗ Reject Application
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<style>
+    .detail-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+    }
+    .detail-item label {
+        display: block;
+        font-size: 12px;
+        color: #888;
+        margin-bottom: 4px;
+    }
+    .detail-item span {
+        font-size: 16px;
+        color: #333;
+    }
+    
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    .timeline-item {
+        position: relative;
+        padding-bottom: 20px;
+    }
+    .timeline-marker {
+        position: absolute;
+        left: -30px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #3498db;
+        border: 2px solid white;
+        box-shadow: 0 0 0 2px #3498db;
+    }
+    .timeline-marker.success {
+        background: #27ae60;
+        box-shadow: 0 0 0 2px #27ae60;
+    }
+    .timeline-marker.danger {
+        background: #e74c3c;
+        box-shadow: 0 0 0 2px #e74c3c;
+    }
+    .timeline-content strong {
+        display: block;
+        margin-bottom: 4px;
+    }
+    .timeline-content span {
+        font-size: 13px;
+        color: #888;
+    }
+    .timeline-content .reason {
+        margin-top: 8px;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+</style>
+{% endblock %}

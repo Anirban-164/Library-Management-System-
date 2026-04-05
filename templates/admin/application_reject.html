@@ -1,0 +1,89 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Reject Application{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Reject Application</h1>
+    <div class="topbar-actions">
+        <a href="/admin/applications/" class="secondary">← Back to Applications</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Application Details</h3>
+    </div>
+    <div class="card-body">
+        <table style="max-width: 400px;">
+            <tr>
+                <th>Application ID:</th>
+                <td>#{{ application.APPLICATION_ID }}</td>
+            </tr>
+            <tr>
+                <th>Applicant:</th>
+                <td>{{ application.FULL_NAME }}</td>
+            </tr>
+            <tr>
+                <th>Membership Type:</th>
+                <td>{{ application.TYPE_NAME }}</td>
+            </tr>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Rejection Reason</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" style="max-width: 500px;">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Reason for Rejection *</label>
+                <textarea name="reason" class="form-control" rows="4" required
+                          placeholder="Please provide a reason for rejecting this application..."></textarea>
+                <small>This reason will be shown to the applicant.</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Common Reasons:</label>
+                <div class="quick-reasons">
+                    <button type="button" class="reason-btn" onclick="setReason('Incomplete or invalid address provided.')">Invalid Address</button>
+                    <button type="button" class="reason-btn" onclick="setReason('Phone number verification failed.')">Invalid Phone</button>
+                    <button type="button" class="reason-btn" onclick="setReason('Duplicate application detected.')">Duplicate</button>
+                    <button type="button" class="reason-btn" onclick="setReason('Outstanding issues with previous membership.')">Previous Issues</button>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-danger">Reject Application</button>
+            <a href="/admin/applications/" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+<script>
+function setReason(text) {
+    document.querySelector('textarea[name="reason"]').value = text;
+}
+</script>
+
+<style>
+    .quick-reasons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+    }
+    .reason-btn {
+        padding: 6px 12px;
+        background: #f8f9fa;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 12px;
+    }
+    .reason-btn:hover {
+        background: #e9ecef;
+    }
+</style>
+{% endblock %}

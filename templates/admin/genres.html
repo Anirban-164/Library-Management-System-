@@ -1,0 +1,58 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Genres{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Genre Management</h1>
+</div>
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h3>Add New Genre</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" style="display: flex; gap: 15px; align-items: end;">
+            {% csrf_token %}
+            <div class="form-group" style="margin: 0; flex: 1; max-width: 300px;">
+                <label>Genre Name *</label>
+                <input type="text" name="name" class="form-control" required maxlength="20">
+            </div>
+            <button type="submit" class="btn btn-success">Add Genre</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>All Genres ({{ genres|length }})</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Books</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for g in genres %}
+                <tr>
+                    <td>{{ g.GENRE_ID }}</td>
+                    <td><strong>{{ g.NAME }}</strong></td>
+                    <td><span class="badge badge-info">{{ g.BOOK_COUNT }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3">No genres found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

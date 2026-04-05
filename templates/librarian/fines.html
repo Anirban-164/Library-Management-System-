@@ -1,0 +1,77 @@
+{% extends 'librarian/base_librarian.html' %}
+{% block title %}Fines{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Fine Management</h1>
+</div>
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="filter-tabs">
+    <a href="?filter=unpaid" class="{% if filter == 'unpaid' %}active{% endif %}">Unpaid</a>
+    <a href="?filter=paid" class="{% if filter == 'paid' %}active{% endif %}">Paid</a>
+    <a href="?filter=all" class="{% if filter == 'all' %}active{% endif %}">All</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Fines ({{ fines|length }})</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Member</th>
+                    <th>Book</th>
+                    <th>Days Overdue</th>
+                    <th>Total Base</th>
+                    <th>Unpaid Due</th>
+                    <th>Status</th>
+                    <th>Date Generated</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in fines %}
+                <tr>
+                    <td>{{ f.FINE_ID }}</td>
+                    <td>
+                        <strong>{{ f.CARD_NUMBER }}</strong><br>
+                        <small>{{ f.MEMBER_NAME }}</small>
+                    </td>
+                    <td>{{ f.BOOK_TITLE|truncatechars:25 }}</td>
+                    <td>{{ f.OVERDUE_DAYS }} days</td>
+                    <td>৳{{ f.AMOUNT }}</td>
+                    <td><strong>৳{{ f.AMOUNT_UNPAID }}</strong></td>
+                    <td>
+                        {% if f.SETTLED %}
+                        <span class="badge badge-success">Paid</span>
+                        {% else %}
+                        <span class="badge badge-danger">Unpaid</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ f.CALCULATED_AT|date:"d M Y" }}</td>
+                    <td class="action-btns">
+                        {% if not f.SETTLED %}
+                        <a href="/librarian/fines/{{ f.FINE_ID }}/settle/" class="btn btn-sm btn-success">
+                            Settle
+                        </a>
+                        {% else %}
+                            <span style="color:#aaa;">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9" style="text-align:center; color:#888;">No fines found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

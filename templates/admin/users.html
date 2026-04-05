@@ -1,0 +1,74 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>User Management</h1>
+    <div class="topbar-actions">
+        <a href="/admin/users/add/">+ Add User</a>
+    </div>
+</div>
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h3>All Users ({{ users|length }})</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.USER_ID }}</td>
+                    <td>{{ user.FULL_NAME }}</td>
+                    <td>{{ user.EMAIL }}</td>
+                    <td>
+                        <span class="badge 
+                            {% if user.ROLE_NAME == 'ADMIN' %}badge-danger
+                            {% elif user.ROLE_NAME == 'LIBRARIAN' %}badge-info
+                            {% elif user.ROLE_NAME == 'MEMBER' %}badge-success
+                            {% else %}badge-warning{% endif %}">
+                            {{ user.ROLE_NAME }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if user.IS_ACTIVE %}
+                        <span class="badge badge-success">Active</span>
+                        {% else %}
+                        <span class="badge badge-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.CREATE_TIME|date:"d M Y" }}</td>
+                    <td class="action-btns">
+                        <a href="/admin/users/{{ user.USER_ID }}/edit/" class="btn btn-sm btn-primary">Edit</a>
+                        <a href="/admin/users/{{ user.USER_ID }}/toggle/" class="btn btn-sm btn-warning">
+                            {% if user.IS_ACTIVE %}Deactivate{% else %}Activate{% endif %}
+                        </a>
+                        <a href="/admin/users/{{ user.USER_ID }}/delete/" class="btn btn-sm btn-danger" 
+                           onclick="return confirm('Are you sure?')">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7">No users found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

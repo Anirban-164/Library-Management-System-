@@ -1,0 +1,97 @@
+{% extends 'librarian/base_librarian.html' %}
+{% block title %}Books{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>&#128218; Books Catalog</h1>
+</div>
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="filter-tabs">
+    <a href="?filter=branch" class="{% if filter == 'branch' %}active{% endif %}">Your Branch ({{ branch_name }})</a>
+    <a href="?filter=all" class="{% if filter == 'all' %}active{% endif %}">All Books</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>
+            {% if filter == 'all' %}
+                All Books ({{ books|length }})
+            {% else %}
+                Books at {{ branch_name }} ({{ books|length }})
+            {% endif %}
+        </h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Cover</th>
+                    <th>Title</th>
+                    <th>ISBN</th>
+                    <th>Genre</th>
+                    <th>Publisher</th>
+                    <th>Year</th>
+                    {% if filter == 'all' %}
+                    <th>Total Copies</th>
+                    <th>Available</th>
+                    {% else %}
+                    <th>Copies</th>
+                    <th>Available</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in books %}
+                <tr style="cursor: pointer;" onclick="window.location='/librarian/books/{{ b.BOOK_ID }}/'">
+                    <td>
+                        {% if b.COVER_PAGE %}
+                        <img src="{{ b.COVER_PAGE }}" alt="" style="width:38px; height:52px; object-fit:cover; border-radius:4px; box-shadow: 0 1px 3px rgba(0,0,0,.15);">
+                        {% else %}
+                        <span style="display:inline-block; width:38px; height:52px; background:linear-gradient(135deg,#667eea,#764ba2); border-radius:4px; text-align:center; line-height:52px; font-size:16px;">📖</span>
+                        {% endif %}
+                    </td>
+                    <td><strong>{{ b.TITLE }}</strong></td>
+                    <td><code style="font-size:.8rem;">{{ b.ISBN13|default:"-" }}</code></td>
+                    <td>{{ b.GENRE_NAME|default:"-" }}</td>
+                    <td>{{ b.PUBLISHER_NAME|default:"-" }}</td>
+                    <td>{{ b.PUBLISH_YEAR|default:"-" }}</td>
+                    {% if filter == 'all' %}
+                    <td>{{ b.TOTAL_COPIES }}</td>
+                    <td>
+                        {% if b.AVAILABLE_COPIES > 0 %}
+                        <span class="badge badge-success">{{ b.AVAILABLE_COPIES }}</span>
+                        {% else %}
+                        <span class="badge badge-danger">0</span>
+                        {% endif %}
+                    </td>
+                    {% else %}
+                    <td>{{ b.TOTAL_COPIES }}</td>
+                    <td>
+                        {% if b.AVAILABLE_COPIES > 0 %}
+                        <span class="badge badge-success">{{ b.AVAILABLE_COPIES }}</span>
+                        {% else %}
+                        <span class="badge badge-danger">0</span>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr><td colspan="8" style="text-align: center; color: #888; padding: 20px;">
+                    {% if filter == 'all' %}No books found.{% else %}No books at your branch yet.{% endif %}
+                </td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    tbody tr:hover { background: #e8f4fd !important; cursor: pointer; }
+</style>
+{% endblock %}

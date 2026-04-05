@@ -1,0 +1,74 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Publishers{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Publisher Management</h1>
+</div>
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h3>Add New Publisher</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" style="display: flex; gap: 15px; align-items: end; flex-wrap: wrap;">
+            {% csrf_token %}
+            <div class="form-group" style="margin: 0; min-width: 200px;">
+                <label>Name *</label>
+                <input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="form-group" style="margin: 0; min-width: 200px;">
+                <label>Website</label>
+                <input type="url" name="website" class="form-control">
+            </div>
+            <div class="form-group" style="margin: 0; min-width: 200px;">
+                <label>Email</label>
+                <input type="email" name="email" class="form-control">
+            </div>
+            <button type="submit" class="btn btn-success">Add Publisher</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>All Publishers ({{ publishers|length }})</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Website</th>
+                    <th>Email</th>
+                    <th>Books</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in publishers %}
+                <tr>
+                    <td>{{ p.PUBLISHER_ID }}</td>
+                    <td><strong>{{ p.NAME }}</strong></td>
+                    <td>
+                        {% if p.WEBSITE %}
+                        <a href="{{ p.WEBSITE }}" target="_blank">{{ p.WEBSITE|truncatechars:30 }}</a>
+                        {% else %}-{% endif %}
+                    </td>
+                    <td>{{ p.EMAIL|default:"-" }}</td>
+                    <td><span class="badge badge-info">{{ p.BOOK_COUNT }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5">No publishers found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

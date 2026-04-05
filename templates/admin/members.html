@@ -1,0 +1,62 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Member Management</h1>
+</div>
+
+{% if message %}
+<div class="alert alert-success">{{ message }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h3>All Members ({{ members|length }})</h3>
+    </div>
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>Card #</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Expiry</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in members %}
+                <tr>
+                    <td><strong>{{ m.CARD_NUMBER }}</strong></td>
+                    <td>{{ m.FULL_NAME }}</td>
+                    <td>{{ m.EMAIL }}</td>
+                    <td>{{ m.PHONE }}</td>
+                    <td><span class="badge badge-info">{{ m.TYPE_NAME }}</span></td>
+                    <td>
+                        {% if m.MEMBERSHIP_STATUS %}
+                        <span class="badge badge-success">Active</span>
+                        {% else %}
+                        <span class="badge badge-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ m.EXPIRY_DATE|date:"d M Y" }}</td>
+                    <td class="action-btns">
+                        <a href="/admin/members/{{ m.MEMBER_ID }}/edit/" class="btn btn-sm btn-primary">Edit</a>
+                        <a href="/admin/members/{{ m.MEMBER_ID }}/renew/" class="btn btn-sm btn-success"
+                           onclick="return confirm('Renew membership for 12 months?')">Renew</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8">No members found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

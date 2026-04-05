@@ -1,0 +1,72 @@
+{% extends 'librarian/base_librarian.html' %}
+{% block title %}Borrowings{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Borrowings</h1>
+    <div class="topbar-actions">
+        <a href="/librarian/borrowings/issue/">&#10133; Issue Book</a>
+    </div>
+</div>
+
+{% if message %}<div class="alert alert-success">{{ message }}</div>{% endif %}
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+<div class="filter-tabs">
+    <a href="?filter=active" class="{% if filter == 'active' %}active{% endif %}">Active</a>
+    <a href="?filter=overdue" class="{% if filter == 'overdue' %}active{% endif %}">Overdue</a>
+    <a href="?filter=returned" class="{% if filter == 'returned' %}active{% endif %}">Returned</a>
+    <a href="?filter=all" class="{% if filter == 'all' %}active{% endif %}">All</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th><th></th><th>Card #</th><th>Member</th><th>Book</th>
+                    <th>Issue Date</th><th>Due Date</th><th>Status</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in borrowings %}
+                <tr>
+                    <td>{{ b.ISSUE_ID }}</td>
+                    <td>
+                        {% if b.COVER_PAGE %}
+                        <img src="{{ b.COVER_PAGE }}" alt="" style="width:34px; height:48px; object-fit:cover; border-radius:3px; box-shadow: 0 1px 3px rgba(0,0,0,.12);">
+                        {% else %}
+                        <span style="display:inline-block; width:34px; height:48px; background:linear-gradient(135deg,#667eea,#764ba2); border-radius:3px; text-align:center; line-height:48px; font-size:14px;">📖</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ b.CARD_NUMBER }}</td>
+                    <td>{{ b.MEMBER_NAME }}</td>
+                    <td>{{ b.BOOK_TITLE|truncatechars:35 }}</td>
+                    <td>{{ b.ISSUE_DATE|date:"d M Y" }}</td>
+                    <td>{{ b.DUE_DATE|date:"d M Y" }}</td>
+                    <td>
+                        {% if b.STATUS == 'OVERDUE' %}
+                            <span class="badge badge-danger">OVERDUE ({{ b.DAYS_OVERDUE }}d)</span>
+                        {% elif b.STATUS == 'RETURNED' %}
+                            <span class="badge badge-info">RETURNED</span>
+                        {% else %}
+                            <span class="badge badge-success">ACTIVE</span>
+                        {% endif %}
+                    </td>
+                    <td class="action-btns">
+                        {% if b.STATUS != 'RETURNED' %}
+                            <a href="/librarian/borrowings/{{ b.ISSUE_ID }}/return/"
+                               class="btn btn-sm btn-warning"
+                               onclick="return confirm('Return this book?')">Return</a>
+                        {% else %}
+                            <span style="color:#aaa;">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9" style="text-align:center; color:#888;">No borrowings found</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

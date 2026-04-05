@@ -1,0 +1,71 @@
+{% extends 'librarian/base_librarian.html' %}
+{% block title %}Fulfill Reservation{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Fulfill Reservation #{{ reservation.RESERVATION_ID }}</h1>
+    <div class="topbar-actions">
+        <a href="/librarian/reservations/" class="secondary">&#8592; Back to Reservations</a>
+    </div>
+</div>
+
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+    <div class="card">
+        <div class="card-header"><h3>Reservation Details</h3></div>
+        <div class="card-body">
+            <table>
+                <tr><th style="width:40%;">Reservation ID</th><td>{{ reservation.RESERVATION_ID }}</td></tr>
+                <tr><th>Book</th><td>{{ reservation.BOOK_TITLE }}</td></tr>
+                <tr><th>Member</th><td>{{ reservation.MEMBER_NAME }}</td></tr>
+                <tr><th>Card #</th><td>{{ reservation.CARD_NUMBER }}</td></tr>
+                <tr><th>Status</th><td>
+                    {% if reservation.STATUS == 'ACCEPTED' %}
+                        <span class="badge badge-primary">ACCEPTED</span>
+                        <small style="color:#666; margin-left:8px;">A copy has been reserved</small>
+                    {% else %}
+                        <span class="badge badge-warning">ACTIVE</span>
+                    {% endif %}
+                </td></tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3>Select a Copy to Issue</h3></div>
+        <div class="card-body">
+            {% if available_copies %}
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Available Copies</label>
+                    <table>
+                        <thead>
+                            <tr><th></th><th>Copy ID</th><th>Branch</th><th>Shelf</th><th>Condition</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for c in available_copies %}
+                            <tr>
+                                <td><input type="radio" name="copy_id" value="{{ c.COPY_ID }}" {% if forloop.first %}checked{% endif %}></td>
+                                <td>{{ c.COPY_ID }}</td>
+                                <td>{{ c.BRANCH_NAME|default:"N/A" }}</td>
+                                <td>{{ c.SHELF_CODE|default:"N/A" }}</td>
+                                <td>{{ c.CONDITION }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <button type="submit" class="btn btn-success" onclick="return confirm('Issue this book to {{ reservation.MEMBER_NAME }}?')">
+                    &#10003; Issue Book
+                </button>
+                <a href="/librarian/reservations/" class="btn btn-secondary">Cancel</a>
+            </form>
+            {% else %}
+            <p style="color: #888; padding: 20px 0;">No available copies for this book at the requested branch. Try checking other branches.</p>
+            <a href="/librarian/reservations/" class="btn btn-secondary">Back</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

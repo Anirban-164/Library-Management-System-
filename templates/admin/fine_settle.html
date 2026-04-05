@@ -1,0 +1,60 @@
+{% extends 'admin/base_admin.html' %}
+{% block title %}Settle Fine{% endblock %}
+{% block content %}
+<div class="topbar">
+    <h1>Settle Fine #{{ fine.FINE_ID }}</h1>
+    <div class="topbar-actions">
+        <a href="/admin/fines/" class="secondary">← Back to Fines</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Fine Details</h3>
+    </div>
+    <div class="card-body">
+        <table style="max-width: 400px;">
+            <tr><th>Member:</th><td>{{ fine.FULL_NAME }} ({{ fine.CARD_NUMBER }})</td></tr>
+            <tr><th>Amount:</th><td><strong>৳{{ fine.AMOUNT }}</strong></td></tr>
+            <tr><th>Overdue Days:</th><td>{{ fine.OVERDUE_DAYS }} days</td></tr>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Record Payment</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" style="max-width: 400px;">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Amount *</label>
+                <input type="number" name="amount" class="form-control" 
+                       value="{{ fine.AMOUNT }}" step="0.01" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Payment Method *</label>
+                <select name="method" class="form-control" required>
+                    <option value="CASH">Cash</option>
+                    <option value="CARD">Card</option>
+                    <option value="BKASH">bKash</option>
+                    <option value="NAGAD">Nagad</option>
+                    <option value="ROCKET">Rocket</option>
+                    <option value="OTHER">Other</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Note</label>
+                <textarea name="note" class="form-control" rows="2"></textarea>
+            </div>
+            
+            <button type="submit" class="btn btn-success">Record Payment</button>
+            <a href="/admin/fines/" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}
